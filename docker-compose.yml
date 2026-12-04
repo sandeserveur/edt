@@ -1,0 +1,12 @@
+services:
+  edt:
+    build: .
+    container_name: edt
+    restart: unless-stopped
+    ports:
+      - "8700:3000"
+    env_file: .env
+    environment:
+      TZ: Europe/Paris
+    volumes:
+      - /DATA/AppData/edt:/donnees
