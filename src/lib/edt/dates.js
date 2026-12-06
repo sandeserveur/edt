@@ -46,3 +46,11 @@ export function formaterDate(date) {
 export function estAujourdhui(date) {
   return cleJour(date) === cleJour(new Date())
 }
+
+export function premierDuMois(date) {
+  return new Date(date.getFullYear(), date.getMonth(), 1)
+}
+
+export function ajouterMois(date, nombre) {
+  return new Date(date.getFullYear(), date.getMonth() + nombre, 1)
+}

@@ -24,6 +24,6 @@
 <style>
   form { display: flex; flex-direction: column; gap: 12px; max-width: 320px; margin: 20vh auto 0; }
   h1 { text-align: center; }
-  button { background: #8b6cff; color: #fff; padding: 10px; }
-  p { color: #ff8a8a; text-align: center; }
+  button { background: var(--accent); color: #fff; padding: 10px; }
+  p { color: var(--erreur); text-align: center; }
 </style>

@@ -1,5 +1,6 @@
 <script>
   import { api } from '$lib/api.js'
+  import { demarrerSynchro } from '$lib/edt/synchro.svelte.js'
 
   let { data } = $props()
 
@@ -10,11 +11,13 @@
   async function enregistrer(e) {
     e.preventDefault()
     try {
-      await api('/api/reglages', { methode: 'PUT', corps: $state.snapshot(reglages) })
+      reglages = await api('/api/reglages', { methode: 'PUT', corps: $state.snapshot(reglages) })
+      demarrerSynchro(reglages.intervalle_maj_min)
       message = 'Enregistré'
     } catch {
       message = 'Erreur'
     }
+    setTimeout(() => (message = ''), 2000)
   }
 
   async function modifierMatiere(m) {
@@ -64,11 +67,11 @@
 
 <style>
   form { display: flex; flex-direction: column; gap: 12px; max-width: 420px; }
-  label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: #a9a3c2; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--texte-doux); }
   form button { align-self: flex-start; }
   .matiere { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 12px; max-width: 520px; }
   .matiere input[type='color'] { width: 44px; height: 44px; padding: 2px; flex-shrink: 0; }
   .champs { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
   .champs select { font-size: 12px; }
-  .deconnexion { margin-top: 24px; background: #5a2330; }
+  .deconnexion { margin-top: 24px; background: var(--danger); }
 </style>

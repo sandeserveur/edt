@@ -1,4 +1,5 @@
 import db from '$lib/server/db.js'
+import { NATURES } from './natures.js'
 
 db.exec(`CREATE TABLE IF NOT EXISTS partiels (
   id INTEGER PRIMARY KEY,
@@ -14,8 +15,6 @@ db.exec(`CREATE TABLE IF NOT EXISTS partiels (
 if (!db.prepare('PRAGMA table_info(partiels)').all().some(c => c.name === 'nature')) {
   db.exec("ALTER TABLE partiels ADD COLUMN nature TEXT NOT NULL DEFAULT 'partiel'")
 }
-
-export const NATURES = ['partiel', 'qcm', 'oral']
 
 const memeJour = (a, b) => new Date(a).toDateString() === new Date(b).toDateString()
 

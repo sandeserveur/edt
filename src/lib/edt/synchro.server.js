@@ -2,6 +2,7 @@ import db from '$lib/server/db.js'
 import { recupererCours } from '$lib/sources/ade/recuperer.js'
 import { lireReglages } from '$lib/reglages/reglages.server.js'
 import { detecterChangements } from '$lib/changements/changements.server.js'
+import { notifierChangements } from '$lib/changements/notifications.server.js'
 import { listerCours, remplacerCours } from './cours.server.js'
 
 db.exec('CREATE TABLE IF NOT EXISTS synchro (id INTEGER PRIMARY KEY CHECK (id = 1), derniere_maj INTEGER, erreur TEXT)')
@@ -20,9 +21,11 @@ async function recuperer() {
   const maintenant = Date.now()
   const cours = await recupererCours(numero_etudiant, dateIso(maintenant - jours_avant * JOUR), dateIso(maintenant + jours_apres * JOUR))
   const anciens = listerCours()
-  if (anciens.length) detecterChangements(anciens, cours, fenetre_changements_jours)
+  if (!cours.length && anciens.length) throw new Error('ADE a renvoyé un calendrier vide, ancien emploi du temps conservé')
+  const changements = anciens.length ? detecterChangements(anciens, cours, fenetre_changements_jours) : []
   remplacerCours(cours)
   db.prepare('UPDATE synchro SET derniere_maj = ?, erreur = NULL WHERE id = 1').run(maintenant)
+  await notifierChangements(changements)
 }
 
 export async function synchroniser() {

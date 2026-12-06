@@ -1,13 +1,15 @@
 <script>
-  let { heureMin, heureMax } = $props()
+  import { HAUTEUR_ENTETE, MARGE_BAS } from './mesures.js'
+
+  let { heureMin, heureMax, hauteurHeure } = $props()
 
   let heures = $derived(Array.from({ length: heureMax - heureMin + 1 }, (_, i) => heureMin + i))
 </script>
 
-<div class="heures" style="height:{52 + (heureMax - heureMin) * 56 + 8}px">
+<div class="heures" style="height:{HAUTEUR_ENTETE + (heureMax - heureMin) * hauteurHeure + MARGE_BAS}px">
   <div class="coin"></div>
   {#each heures as heure, i}
-    <span style="top:{52 + i * 56}px">{heure}h</span>
+    <span style="top:{HAUTEUR_ENTETE + i * hauteurHeure}px">{heure}h</span>
   {/each}
 </div>
 
@@ -17,14 +19,14 @@
     flex-shrink: 0;
     width: 32px;
     font-size: 10px;
-    color: #6f6990;
+    color: var(--texte-faible);
   }
   .coin {
     position: sticky;
     top: 0;
     z-index: 3;
     height: 45px;
-    background: #15131f;
+    background: var(--fond);
   }
   span {
     position: absolute;

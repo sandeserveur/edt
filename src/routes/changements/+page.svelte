@@ -2,9 +2,9 @@
   import { invalidate } from '$app/navigation'
   import { api } from '$lib/api.js'
   import { rafraichirCompteur } from '$lib/changements/compteur.svelte.js'
+  import { LIBELLES_CHANGEMENT } from '$lib/changements/libelles.js'
   import { formaterDate, formaterHeure } from '$lib/edt/dates.js'
 
-  const LIBELLES = { nouveau: 'Nouveau', annule: 'Annulé', deplace: 'Déplacé', salle: 'Salle' }
   let { data } = $props()
 
   let changements = $derived(data.changements)
@@ -34,7 +34,7 @@
 {#each changements as c (c.id)}
   <div class="changement" class:vu={c.vu} style="--couleur:{c.couleur}">
     <div class="infos">
-      <span class="type {c.type}">{LIBELLES[c.type]}</span>
+      <span class="type {c.type}">{LIBELLES_CHANGEMENT[c.type]}</span>
       <strong>{c.matiereAffichee}</strong>
       {#if c.type === 'nouveau'}
         <span>{creneau(c.apres)}{c.apres.salle ? ` · ${c.apres.salle}` : ''}</span>
@@ -65,15 +65,15 @@
     padding: 10px;
     border-left: 4px solid var(--couleur);
     border-radius: 8px;
-    background: #1e1b2e;
+    background: var(--surface);
   }
   .changement.vu { opacity: 0.5; }
   .infos { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
-  .infos span { font-size: 12px; color: #a9a3c2; }
-  .type { align-self: flex-start; padding: 0 6px; border-radius: 4px; font-weight: 700; text-transform: uppercase; color: #15131f !important; background: #ffd166; }
+  .infos span { font-size: 12px; color: var(--texte-doux); }
+  .type { align-self: flex-start; padding: 0 6px; border-radius: 4px; font-weight: 700; text-transform: uppercase; color: var(--fond) !important; background: var(--jaune); }
   .type.annule { background: #ff5d5d; }
   .type.nouveau { background: #6be3a0; }
   .barre { text-decoration: line-through; }
-  .detecte { color: #6f6990 !important; }
-  .vide { color: #8f89ad; }
+  .detecte { color: var(--texte-faible) !important; }
+  .vide { color: var(--texte-discret); }
 </style>

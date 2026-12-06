@@ -2,17 +2,18 @@
   import { fade, fly } from 'svelte/transition'
   import { cleJour, formaterDate, formaterHeure } from './dates.js'
   import { NATURES } from '$lib/partiels/natures.js'
+  import { LIBELLES_CHANGEMENT_DETAIL } from '$lib/changements/libelles.js'
 
-  let { cours, conges, onclose, onpartiel, onconge } = $props()
+  let { cours, conges, onclose, onpartiel, onconge, onmemo } = $props()
 
-  const LIBELLES_CHANGEMENT = { nouveau: 'Nouveau cours', deplace: 'Horaire modifié', salle: 'Salle modifiée' }
   let conge = $derived(conges.includes(cleJour(cours.debut)))
   let panneau = $state(null)
   let decalage = $state(0)
   let toucher = $state(null)
+  let memo = $state(cours.memo)
 
   function debutToucher(e) {
-    toucher = panneau.scrollTop === 0 ? { y: e.touches[0].clientY, temps: Date.now() } : null
+    toucher = panneau.scrollTop === 0 && e.target.tagName !== 'TEXTAREA' ? { y: e.touches[0].clientY, temps: Date.now() } : null
   }
 
   function bougerToucher(e) {
@@ -50,7 +51,14 @@
   {/if}
   {#if cours.groupes.length}<p class="secondaire">{cours.groupes.join(' · ')}</p>{/if}
   <p class="secondaire">{cours.titre}</p>
-  {#if cours.changement}<p class="changement">⚠ {LIBELLES_CHANGEMENT[cours.changement]}</p>{/if}
+  <textarea
+    class="memo"
+    rows="2"
+    placeholder="Ajouter une note (TP à rendre, amener le PC…)"
+    bind:value={memo}
+    onchange={() => onmemo(cours, memo)}
+  ></textarea>
+  {#if cours.changement}<p class="changement">⚠ {LIBELLES_CHANGEMENT_DETAIL[cours.changement]}</p>{/if}
 
   <div class="actions">
     {#if cours.estEntreprise}
@@ -80,7 +88,7 @@
     overflow: auto;
     padding: 14px 20px calc(24px + env(safe-area-inset-bottom));
     border-radius: 16px 16px 0 0;
-    background: #1e1b2e;
+    background: var(--surface);
     transition: transform 200ms ease-out;
   }
   .panneau.glisse { transition: none; }
@@ -89,13 +97,14 @@
   p { margin: 8px 0; }
   .salle { font-size: 28px; font-weight: 700; color: #fff; }
   .horaire { font-size: 18px; color: #d9d4ee; }
-  .secondaire { font-size: 12px; color: #8f89ad; }
-  .changement { font-size: 16px; color: #ffd166; }
+  .secondaire { font-size: 12px; color: var(--texte-discret); }
+  .memo { width: 100%; margin-top: 12px; resize: vertical; font-size: 15px; }
+  .changement { font-size: 16px; color: var(--jaune); }
   .actions { display: flex; gap: 10px; align-items: center; margin-top: 20px; }
   .actions button { padding: 10px 16px; font-size: 16px; }
   .case { display: flex; gap: 8px; align-items: center; font-size: 16px; }
   .case input { width: 20px; height: 20px; }
   .epreuve { font-weight: 700; }
   .marquer { border: 1px solid var(--couleur); color: var(--couleur); background: transparent; }
-  .danger { background: #5a2330; }
+  .danger { background: var(--danger); }
 </style>

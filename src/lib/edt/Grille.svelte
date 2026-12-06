@@ -2,10 +2,12 @@
   import { onMount } from 'svelte'
   import { ajouterJours, cleJour, estAujourdhui, formaterHeure, heureDecimale } from './dates.js'
   import { NATURES } from '$lib/partiels/natures.js'
+  import { LIBELLES_CHANGEMENT } from '$lib/changements/libelles.js'
+  import { HAUTEUR_ENTETE } from './mesures.js'
+  import { salleCourte } from './salle.js'
 
-  let { cours, debut, jours, conges, heureMin, heureMax, onselect } = $props()
+  let { cours, debut, jours, conges, heureMin, heureMax, hauteurHeure, onselect } = $props()
 
-  const LIBELLES_CHANGEMENT = { nouveau: 'Nouveau', deplace: 'Déplacé', salle: 'Salle' }
   let maintenant = $state(Date.now())
 
   onMount(() => {
@@ -61,7 +63,7 @@
   }
 </script>
 
-<div class="grille" style="--colonnes:{jours};--heures:{heureMax - heureMin}">
+<div class="grille" style="--colonnes:{jours};--heures:{heureMax - heureMin};--h:{hauteurHeure}px;--entete:{HAUTEUR_ENTETE}px">
   {#each colonnes as colonne}
     <div class="entete" class:aujourdhui={colonne.aujourdhui}>
       <span>{colonne.date.toLocaleDateString('fr-FR', { weekday: 'short' })}</span>
@@ -79,15 +81,18 @@
           style="{position(c)}{c.partiel ? `;--epreuve:${NATURES[c.partiel.nature].couleur}` : ''}"
           onclick={() => onselect(c)}
         >
-          {#if c.partiel || c.changement}
-            <span class="badges">
-              {#if c.partiel}<span class="badge epreuve">{NATURES[c.partiel.nature].libelle}</span>{/if}
-              {#if c.changement}<span class="badge jaune">{LIBELLES_CHANGEMENT[c.changement]}</span>{/if}
-            </span>
-          {/if}
-          <strong>{c.estEntreprise ? (colonne.conge ? 'Congé' : 'Entreprise') : c.matiereAffichee}</strong>
-          <span>{formaterHeure(c.debut)}–{formaterHeure(c.fin)}{c.type ? ` · ${c.type}` : ''}</span>
-          {#if c.salle}<span>{c.salle}</span>{/if}
+          <span class="contenu">
+            {#if c.partiel || c.changement || c.memo}
+              <span class="badges">
+                {#if c.partiel}<span class="badge epreuve">{NATURES[c.partiel.nature].libelle}</span>{/if}
+                {#if c.changement}<span class="badge jaune">{LIBELLES_CHANGEMENT[c.changement]}</span>{/if}
+                {#if c.memo}<span class="badge memo">Note</span>{/if}
+              </span>
+            {/if}
+            <strong>{c.estEntreprise ? (colonne.conge ? 'Congé' : 'Entreprise') : c.matiereAffichee}</strong>
+            <span>{formaterHeure(c.debut)}–{formaterHeure(c.fin)}{c.type ? ` · ${c.type}` : ''}</span>
+          </span>
+          {#if c.salle && !c.estEntreprise}<span class="salle">{salleCourte(c.salle)}</span>{/if}
         </button>
       {/each}
       {#if colonne.aujourdhui && ligneMaintenant >= 0 && ligneMaintenant <= 100}
@@ -101,22 +106,22 @@
   .grille {
     display: grid;
     grid-template-columns: repeat(var(--colonnes), minmax(0, 1fr));
-    grid-template-rows: 52px calc(var(--heures) * 56px);
+    grid-template-rows: var(--entete) calc(var(--heures) * var(--h));
     gap: 0 2px;
   }
   .entete {
     position: sticky;
     top: 0;
     z-index: 3;
-    background: #15131f;
-    box-shadow: 0 0 0 2px #15131f;
+    background: var(--fond);
+    box-shadow: 0 0 0 2px var(--fond);
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 2px;
     padding: 2px 0 6px;
     font-size: 11px;
-    color: #a9a3c2;
+    color: var(--texte-doux);
     text-transform: capitalize;
   }
   .numero {
@@ -126,18 +131,18 @@
     height: 28px;
     border-radius: 50%;
     font-size: 15px;
-    color: #ece9f5;
+    color: var(--texte);
   }
   .entete.aujourdhui { color: #c9bbff; font-weight: 700; }
-  .entete.aujourdhui .numero { background: #8b6cff; color: #fff; }
+  .entete.aujourdhui .numero { background: var(--accent); color: #fff; }
   .jour {
     position: relative;
     border-bottom: 1px solid #26223a;
     border-radius: 6px;
-    background: repeating-linear-gradient(#26223a 0 1px, transparent 1px 56px);
+    background: repeating-linear-gradient(#26223a 0 1px, transparent 1px var(--h));
   }
   .jour.aujourdhui {
-    background: repeating-linear-gradient(#34305a 0 1px, transparent 1px 56px), #211d36;
+    background: repeating-linear-gradient(#34305a 0 1px, transparent 1px var(--h)), #211d36;
     box-shadow: inset 0 0 0 1px #4b3f86;
   }
   .jour.conge { opacity: 0.3; }
@@ -146,14 +151,35 @@
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    padding: 3px 4px;
-    border: 1px solid #15131f;
+    padding: 0;
+    border: 1px solid var(--fond);
     border-radius: 6px;
     background: var(--couleur);
     font-size: 11px;
     line-height: 1.25;
     text-align: left;
+  }
+  .contenu {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 3px 4px;
+  }
+  .salle {
+    width: 100%;
+    flex-shrink: 0;
+    padding: 1px 4px;
+    background: #0003;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--texte) !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .cours strong { font-size: 12px; overflow-wrap: break-word; hyphens: auto; max-width: 100%; }
   .cours span { color: #ecebf5; }
@@ -166,9 +192,10 @@
   .cours.entreprise span { color: #9fb6e0; }
   .cours.partiel { border: 2px solid var(--epreuve); }
   .badges { display: flex; flex-wrap: wrap; gap: 2px; margin-bottom: 2px; }
-  .badge { padding: 0 4px; border-radius: 4px; font-size: 9px; font-weight: 700; text-transform: uppercase; color: #15131f !important; }
+  .badge { padding: 0 4px; border-radius: 4px; font-size: 9px; font-weight: 700; text-transform: uppercase; color: var(--fond) !important; }
   .badge.epreuve { background: var(--epreuve); }
-  .badge.jaune { background: #ffd166; }
+  .badge.jaune { background: var(--jaune); }
+  .badge.memo { background: #e6e1f7; }
   .maintenant {
     position: absolute;
     left: -3px;

@@ -21,8 +21,11 @@ export function detecterChangements(anciens, nouveaux, jours) {
   const anciensParUid = new Map(anciens.map(c => [c.uid, c]))
   const nouveauxParUid = new Map(nouveaux.map(c => [c.uid, c]))
   const inserer = db.prepare('INSERT INTO changements (detecte_le, type, cours_uid, titre, matiere, avant, apres) VALUES (?, ?, ?, ?, ?, ?, ?)')
-  const noter = (type, c, avant, apres) =>
+  const detectes = []
+  const noter = (type, c, avant, apres) => {
     inserer.run(maintenant, type, c.uid, c.titre, c.matiere, avant && JSON.stringify(resume(avant)), apres && JSON.stringify(resume(apres)))
+    detectes.push({ type, cours: c, avant, apres })
+  }
   db.transaction(() => {
     for (const nouveau of nouveaux) {
       const ancien = anciensParUid.get(nouveau.uid)
@@ -38,6 +41,7 @@ export function detecterChangements(anciens, nouveaux, jours) {
       if (!nouveauxParUid.has(ancien.uid) && proche(ancien)) noter('annule', ancien, ancien, null)
     }
   })()
+  return detectes
 }
 
 function lire(l) {

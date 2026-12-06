@@ -3,6 +3,7 @@ services:
     build: .
     container_name: edt
     restart: unless-stopped
+    init: true
     ports:
       - "8700:3000"
     env_file: .env
