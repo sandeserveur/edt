@@ -6,9 +6,10 @@
   import Heures from '$lib/edt/Heures.svelte'
   import Bandeau from '$lib/edt/Bandeau.svelte'
   import Mois from '$lib/edt/Mois.svelte'
+  import FormulaireEvenement from '$lib/edt/FormulaireEvenement.svelte'
   import { etatSynchro } from '$lib/edt/synchro.svelte.js'
   import { HAUTEUR_ENTETE, HAUTEUR_HEURE_MIN, MARGE_BAS } from '$lib/edt/mesures.js'
-  import { ajouterJours, ajouterMois, debutJour, debutVue, estAujourdhui, formaterHeure, heureDecimale, pasVue, premierDuMois } from '$lib/edt/dates.js'
+  import { ajouterJours, ajouterMois, cleJour, debutJour, debutVue, estAujourdhui, formaterHeure, heureDecimale, pasVue, premierDuMois } from '$lib/edt/dates.js'
 
   const CHOIX_JOURS = [1, 3, 5, 7]
 
@@ -20,6 +21,7 @@
   let vueMois = $state(data.reglages.vue_mois === true)
   let moisAffiche = $state(premierDuMois(new Date()))
   let selectionUid = $state(null)
+  let formulaire = $state(null)
   let largeur = $state(0)
   let hauteurCalendrier = $state(0)
   let decalage = $state(0)
@@ -135,7 +137,60 @@
   }
 
   function selectionner(c) {
-    if (Date.now() - dernierGlissement > 300) selectionUid = c.uid
+    if (Date.now() - dernierGlissement <= 300) return
+    if (c.evenement?.genre === 'perso') ouvrirEvenement(c.evenement)
+    else selectionUid = c.uid
+  }
+
+  const deuxChiffres = n => String(n).padStart(2, '0')
+  const champDate = t => cleJour(t)
+  const champHeure = t => { const d = new Date(t); return `${deuxChiffres(d.getHours())}:${deuxChiffres(d.getMinutes())}` }
+
+  function creerEvenement(date, minutes) {
+    const fin = Math.min(minutes + 60, 23 * 60 + 59)
+    formulaire = {
+      id: null,
+      titre: '',
+      date: champDate(date),
+      debut: `${deuxChiffres(Math.floor(minutes / 60))}:${deuxChiffres(minutes % 60)}`,
+      fin: `${deuxChiffres(Math.floor(fin / 60))}:${deuxChiffres(fin % 60)}`,
+      lieu: '',
+      couleur: '#2f80ed',
+      journee: false,
+      repetition: 'aucune',
+      jusqua: '',
+      genre: 'perso'
+    }
+  }
+
+  function ouvrirEvenement(e) {
+    formulaire = {
+      id: e.id,
+      titre: e.titre,
+      date: champDate(e.debut),
+      debut: champHeure(e.debut),
+      fin: champHeure(e.fin),
+      lieu: e.lieu,
+      couleur: e.couleur,
+      journee: e.journee,
+      repetition: e.repetition,
+      jusqua: e.jusqua ? champDate(e.jusqua) : '',
+      genre: e.genre
+    }
+  }
+
+  async function enregistrerEvenement(valeurs) {
+    if (formulaire.id) await api(`/api/evenements/${formulaire.id}`, { methode: 'PUT', corps: valeurs })
+    else await api('/api/evenements', { methode: 'POST', corps: valeurs })
+    formulaire = null
+    await invalidate('app:edt')
+  }
+
+  async function supprimerEvenement() {
+    if (!confirm(formulaire.repetition === 'hebdo' ? 'Supprimer toutes les occurrences de cet événement ?' : 'Supprimer cet événement ?')) return
+    await api(`/api/evenements/${formulaire.id}`, { methode: 'DELETE' })
+    formulaire = null
+    await invalidate('app:edt')
   }
 
   async function basculerPartiel(cours, nature) {
@@ -208,7 +263,7 @@
         >
           {#each panneaux as panneau (panneau.getTime())}
             <div class="panneau">
-              <Grille cours={donnees.cours} debut={panneau} jours={joursAffiches} conges={donnees.conges} {heureMin} heureMax={heureMaxDe(panneau)} {hauteurHeure} onselect={selectionner} />
+              <Grille cours={donnees.cours} debut={panneau} jours={joursAffiches} conges={donnees.conges} {heureMin} heureMax={heureMaxDe(panneau)} {hauteurHeure} onselect={selectionner} oncreer={creerEvenement} />
             </div>
           {/each}
         </div>
@@ -225,7 +280,12 @@
     onpartiel={basculerPartiel}
     onconge={basculerConge}
     onmemo={enregistrerMemo}
+    onmodifier={() => { const e = selection.evenement; selectionUid = null; ouvrirEvenement(e) }}
   />
+{/if}
+
+{#if formulaire}
+  <FormulaireEvenement valeurs={formulaire} onenregistrer={enregistrerEvenement} onsupprimer={supprimerEvenement} onclose={() => (formulaire = null)} />
 {/if}
 
 <style>

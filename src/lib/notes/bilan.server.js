@@ -1,4 +1,4 @@
-import { listerCours } from '$lib/edt/cours.server.js'
+import { listerCoursAvecEvenements } from '$lib/evenements/evenements.server.js'
 import { resoudrePartiels } from '$lib/partiels/partiels.server.js'
 import { afficherMatiere } from '$lib/reglages/matieres.server.js'
 import { lireNotes } from './notes.server.js'
@@ -8,7 +8,7 @@ import { calculerMoyennes } from './moyennes.js'
 export function bilanNotes() {
   const donnees = lireNotes()
   const maintenant = Date.now()
-  const aVenir = resoudrePartiels(listerCours())
+  const aVenir = resoudrePartiels(listerCoursAvecEvenements())
     .filter(p => p.fin >= maintenant)
     .map(p => ({ ...p, ...afficherMatiere(p.matiere) }))
   const epreuves = lierEpreuves(aVenir, donnees.matieres)

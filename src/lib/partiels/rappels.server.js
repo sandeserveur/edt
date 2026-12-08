@@ -1,5 +1,5 @@
 import db from '$lib/server/db.js'
-import { listerCours } from '$lib/edt/cours.server.js'
+import { listerCoursAvecEvenements } from '$lib/evenements/evenements.server.js'
 import { ajouterJours, debutJour } from '$lib/edt/dates.js'
 import { notifier } from '$lib/notifications/ntfy.server.js'
 import { formaterHeureSeule, formaterJourHeure } from '$lib/notifications/format.server.js'
@@ -26,7 +26,7 @@ export async function envoyerRappels() {
   const maintenant = Date.now()
   const dejaEnvoye = db.prepare('SELECT 1 FROM rappels_envoyes WHERE cle = ?')
   const noter = db.prepare('INSERT INTO rappels_envoyes (cle, envoye_le) VALUES (?, ?)')
-  for (const epreuve of resoudrePartiels(listerCours()).filter(p => p.debut > maintenant)) {
+  for (const epreuve of resoudrePartiels(listerCoursAvecEvenements()).filter(p => p.debut > maintenant)) {
     for (const rappel of RAPPELS) {
       const debutRappel = seuil(epreuve.debut, rappel.jours)
       if (maintenant < debutRappel || maintenant >= debutRappel + JOUR_MS) continue

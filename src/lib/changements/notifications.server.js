@@ -9,7 +9,7 @@ const TITRES = { nouveau: 'Nouveau cours', annule: 'Cours annulé', deplace: 'Co
 
 function ligne({ type, avant, apres }) {
   if (type === 'annule') return `${formaterJourHeure(avant.debut)}–${formaterHeureSeule(avant.fin)}`
-  if (type === 'deplace') return `${formaterJourHeure(avant.debut)} → ${formaterJourHeure(apres.debut)}–${formaterHeureSeule(apres.fin)}`
+  if (type === 'deplace') return `${formaterJourHeure(avant.debut)} → ${formaterJourHeure(apres.debut)}–${formaterHeureSeule(apres.fin)}${apres.salle ? ` · ${apres.salle}` : ''}`
   if (type === 'salle') return `${formaterJourHeure(apres.debut)} · ${avant.salle || '—'} → ${apres.salle || '—'}`
   return `${formaterJourHeure(apres.debut)}–${formaterHeureSeule(apres.fin)}${apres.salle ? ` · ${apres.salle}` : ''}`
 }

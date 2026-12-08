@@ -23,14 +23,16 @@
     return Array.from({ length: nbSemaines * 7 }, (_, i) => {
       const date = ajouterJours(premier, i)
       const cle = cleJour(date)
-      const liste = coursParJour.get(cle) ?? []
+      const tous = coursParJour.get(cle) ?? []
+      const liste = tous.filter(c => c.evenement?.genre !== 'perso')
       const genre = conges.includes(cle) ? 'conge' : liste.some(c => c.estEntreprise) ? 'entreprise' : liste.length ? 'ecole' : 'libre'
       return {
         date,
         genre,
         horsMois: date.getMonth() !== mois.getMonth(),
         aujourdhui: estAujourdhui(date),
-        epreuves: liste.filter(c => c.partiel).map(c => c.partiel.nature)
+        epreuves: liste.filter(c => c.partiel).map(c => c.partiel.nature),
+        evenements: tous.filter(c => c.evenement?.genre === 'perso').map(c => c.couleur)
       }
     })
   })
@@ -64,6 +66,7 @@
         <span class="numero">{jour.date.getDate()}</span>
         <span class="epreuves">
           {#each jour.epreuves as nature}<span class="pastille" style="background:{NATURES[nature].couleur}"></span>{/each}
+          {#each jour.evenements as couleur}<span class="pastille perso" style="background:{couleur}"></span>{/each}
         </span>
       </button>
     {/each}
@@ -108,6 +111,7 @@
   .numero { font-size: 13px; }
   .epreuves { display: flex; flex-wrap: wrap; gap: 3px; }
   .pastille { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+  .pastille.perso { border-radius: 2px; }
   .legende { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; font-size: 12px; color: var(--texte-doux); }
   .legende > span { display: flex; align-items: center; gap: 4px; }
   .carre { width: 12px; height: 12px; border-radius: 3px; }

@@ -6,9 +6,31 @@
   import { HAUTEUR_ENTETE } from './mesures.js'
   import { salleCourte } from './salle.js'
 
-  let { cours, debut, jours, conges, heureMin, heureMax, hauteurHeure, onselect } = $props()
+  let { cours, debut, jours, conges, heureMin, heureMax, hauteurHeure, onselect, oncreer } = $props()
 
   let maintenant = $state(Date.now())
+  let appui = null
+
+  function debutAppui(e, date) {
+    if (e.target !== e.currentTarget || (e.pointerType === 'mouse' && e.button !== 0)) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    const heure = heureMin + ((e.clientY - rect.top) / rect.height) * (heureMax - heureMin)
+    const minutes = Math.min(Math.floor(heure * 2) * 30, (heureMax - 1) * 60)
+    appui = { x: e.clientX, y: e.clientY, minuteur: setTimeout(() => {
+      appui = null
+      navigator.vibrate?.(30)
+      oncreer?.(date, minutes)
+    }, 500) }
+  }
+
+  function bougerAppui(e) {
+    if (appui && Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 10) finAppui()
+  }
+
+  function finAppui() {
+    if (appui) clearTimeout(appui.minuteur)
+    appui = null
+  }
 
   onMount(() => {
     const minuteur = setInterval(() => (maintenant = Date.now()), 30000)
@@ -47,7 +69,8 @@
         date,
         aujourdhui: estAujourdhui(date),
         conge: conges.includes(cleJour(date)),
-        cours: placer(cours.filter(c => c.debut >= date.getTime() && c.debut < lendemain.getTime()))
+        journee: cours.filter(c => c.evenement?.journee && c.debut >= date.getTime() && c.debut < lendemain.getTime()),
+        cours: placer(cours.filter(c => !c.evenement?.journee && c.debut >= date.getTime() && c.debut < lendemain.getTime()))
       }
     })
   )
@@ -72,7 +95,25 @@
   {/each}
 
   {#each colonnes as colonne}
-    <div class="jour" class:aujourdhui={colonne.aujourdhui} class:conge={colonne.conge}>
+    <div
+      class="jour"
+      class:aujourdhui={colonne.aujourdhui}
+      class:conge={colonne.conge}
+      role="presentation"
+      onpointerdown={e => debutAppui(e, colonne.date)}
+      onpointermove={bougerAppui}
+      onpointerup={finAppui}
+      onpointercancel={finAppui}
+      onpointerleave={finAppui}
+      oncontextmenu={e => e.preventDefault()}
+    >
+      {#if colonne.journee.length}
+        <div class="journee">
+          {#each colonne.journee as c (c.uid)}
+            <button class="evenement-journee" style="--couleur:{c.couleur}" onclick={() => onselect(c)}>{c.matiereAffichee}</button>
+          {/each}
+        </div>
+      {/if}
       {#each colonne.cours as c (c.uid)}
         <button
           class="cours"
@@ -146,6 +187,19 @@
     box-shadow: inset 0 0 0 1px #4b3f86;
   }
   .jour.conge { opacity: 0.3; }
+  .jour { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .journee { position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; flex-direction: column; gap: 1px; }
+  .evenement-journee {
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: var(--couleur);
+    font-size: 10px;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .cours {
     position: absolute;
     overflow: hidden;

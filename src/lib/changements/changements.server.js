@@ -35,7 +35,7 @@ export function detecterChangements(anciens, nouveaux, jours) {
       }
       if (!proche(ancien) && !proche(nouveau)) continue
       if (ancien.debut !== nouveau.debut || ancien.fin !== nouveau.fin) noter('deplace', nouveau, ancien, nouveau)
-      if (ancien.salle !== nouveau.salle) noter('salle', nouveau, ancien, nouveau)
+      else if (ancien.salle !== nouveau.salle) noter('salle', nouveau, ancien, nouveau)
     }
     for (const ancien of anciens) {
       if (!nouveauxParUid.has(ancien.uid) && proche(ancien)) noter('annule', ancien, ancien, null)

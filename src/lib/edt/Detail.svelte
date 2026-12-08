@@ -4,7 +4,7 @@
   import { NATURES } from '$lib/partiels/natures.js'
   import { LIBELLES_CHANGEMENT_DETAIL } from '$lib/changements/libelles.js'
 
-  let { cours, conges, onclose, onpartiel, onconge, onmemo } = $props()
+  let { cours, conges, onclose, onpartiel, onconge, onmemo, onmodifier } = $props()
 
   let conge = $derived(conges.includes(cleJour(cours.debut)))
   let panneau = $state(null)
@@ -50,7 +50,7 @@
     <p class="secondaire">👤 {#each cours.enseignants as nom, i}{#if i > 0}{', '}{/if}{#if i === cours.enseignants.length - 1}<strong>{nom}</strong>{:else}{nom}{/if}{/each}</p>
   {/if}
   {#if cours.groupes.length}<p class="secondaire">{cours.groupes.join(' · ')}</p>{/if}
-  <p class="secondaire">{cours.titre}</p>
+  {#if !cours.evenement}<p class="secondaire">{cours.titre}</p>{/if}
   <textarea
     class="memo"
     rows="2"
@@ -73,6 +73,7 @@
         <button class="marquer" style="--couleur:{couleur}" onclick={() => onpartiel(cours, nature)}>{libelle}</button>
       {/each}
     {/if}
+    {#if cours.evenement}<button class="modifier" onclick={onmodifier}>Modifier</button>{/if}
   </div>
 </div>
 
@@ -107,4 +108,5 @@
   .epreuve { font-weight: 700; }
   .marquer { border: 1px solid var(--couleur); color: var(--couleur); background: transparent; }
   .danger { background: var(--danger); }
+  .modifier { margin-left: auto; }
 </style>
