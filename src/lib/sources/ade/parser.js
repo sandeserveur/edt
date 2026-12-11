@@ -1,6 +1,5 @@
 const TYPE = /^(CM|TD|TP|DS|CC|EXAM)\s*-\s*/i
 const ENSEIGNANT = /^[A-ZÀ-Þ][A-ZÀ-Þ'-]*(?: [A-ZÀ-Þ][A-ZÀ-Þ'-]*)* [A-ZÀ-Þ][a-zà-ÿ]/
-const MATIERE = /^\S+ - (?:ECUE|UE) (.+?)(?: SI4)?(?: FIS[AE])?$/
 const IGNOREES = /^(EI[A-Z0-9]+-\d+\s*-|GD - |Enseignant\(e\) non communiqué)/
 
 function deplier(texte) {
@@ -25,7 +24,9 @@ function lireEvenement(bloc) {
   return champs
 }
 
-function versCours(champs) {
+const echapper = texte => texte.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+function versCours(champs, MATIERE) {
   const titre = champs.SUMMARY.trim()
   const lignes = (champs.DESCRIPTION ?? '').split('\n').map(l => l.trim()).filter(Boolean)
   const ligneMatiere = lignes.map(l => l.match(MATIERE)).find(Boolean)
@@ -43,8 +44,9 @@ function versCours(champs) {
   }
 }
 
-export function parserIcal(texte) {
+export function parserIcal(texte, filiere = 'SI4') {
+  const matiere = new RegExp(`^\\S+ - (?:ECUE|UE) (.+?)(?: ${echapper(filiere)})?(?: FIS[AE])?$`)
   return [...deplier(texte).matchAll(/BEGIN:VEVENT\n([\s\S]*?)END:VEVENT/g)]
-    .map(m => versCours(lireEvenement(m[1])))
+    .map(m => versCours(lireEvenement(m[1]), matiere))
     .sort((a, b) => a.debut - b.debut)
 }

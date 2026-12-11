@@ -6,7 +6,7 @@ COPY . .
 RUN npm run build && npm prune --omit=dev
 
 FROM node:22-alpine
-RUN apk add --no-cache chromium
+RUN apk add --no-cache chromium && mkdir /donnees && chown node:node /donnees
 WORKDIR /app
 COPY --from=construction /app/package.json ./
 COPY --from=construction /app/node_modules node_modules

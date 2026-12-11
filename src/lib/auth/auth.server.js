@@ -3,6 +3,7 @@ import { env } from '$env/dynamic/private'
 import db from '$lib/server/db.js'
 
 db.exec('CREATE TABLE IF NOT EXISTS sessions (jeton_hash TEXT PRIMARY KEY, expire_le INTEGER NOT NULL)')
+db.exec('CREATE TABLE IF NOT EXISTS mot_de_passe (id INTEGER PRIMARY KEY CHECK (id = 1), hash TEXT NOT NULL)')
 
 export const DUREE_SESSION_S = 30 * 86400
 const ECHECS_MAX = 5
@@ -11,8 +12,23 @@ const echecs = new Map()
 
 const hacher = jeton => createHash('sha256').update(jeton).digest('hex')
 
+export const LONGUEUR_MIN = 8
+
+function hashAttendu() {
+  return env.MOT_DE_PASSE_HASH || db.prepare('SELECT hash FROM mot_de_passe WHERE id = 1').get()?.hash || ''
+}
+
+export function motDePasseDefini() {
+  return Boolean(hashAttendu())
+}
+
+export function definirMotDePasse(motDePasse) {
+  const sel = randomBytes(16).toString('hex')
+  db.prepare('INSERT INTO mot_de_passe (id, hash) VALUES (1, ?)').run(`${sel}:${scryptSync(motDePasse, sel, 64).toString('hex')}`)
+}
+
 export function verifierMotDePasse(motDePasse) {
-  const [sel, hash] = (env.MOT_DE_PASSE_HASH ?? '').split(':')
+  const [sel, hash] = hashAttendu().split(':')
   if (!sel || !hash || typeof motDePasse !== 'string') return false
   const attendu = Buffer.from(hash, 'hex')
   return timingSafeEqual(attendu, scryptSync(motDePasse, sel, attendu.length))

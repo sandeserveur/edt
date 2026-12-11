@@ -1,13 +1,17 @@
 services:
   edt:
+    image: ghcr.io/sandevistan14/edt:latest
     build: .
     container_name: edt
     restart: unless-stopped
     init: true
     ports:
-      - "8700:3000"
+      - "${PORT:-8700}:3000"
     env_file: .env
     environment:
-      TZ: Europe/Paris
+      TZ: ${TZ:-Europe/Paris}
     volumes:
-      - /DATA/AppData/edt:/donnees
+      - ${DOSSIER_DONNEES:-donnees}:/donnees
+
+volumes:
+  donnees:

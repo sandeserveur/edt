@@ -2,7 +2,7 @@ import puppeteer from 'puppeteer-core'
 import { env } from '$env/dynamic/private'
 import { lireReleve } from './releve.js'
 
-const URL_PRONOTE = 'https://sco.polytech.unice.fr/1/etudiant?identifiant=4Dv6GCy25dNG8Bb4'
+const URL_PRONOTE_DEFAUT = 'https://sco.polytech.unice.fr/1/etudiant?identifiant=4Dv6GCy25dNG8Bb4'
 const DELAI_MS = 60000
 
 const pause = ms => new Promise(r => setTimeout(r, ms))
@@ -39,7 +39,7 @@ export async function recupererReleve() {
       { timeout: DELAI_MS * 3 }
     )
     reponse.catch(() => {})
-    await page.goto(URL_PRONOTE, { waitUntil: 'networkidle2', timeout: DELAI_MS })
+    await page.goto(env.URL_PRONOTE || URL_PRONOTE_DEFAUT, { waitUntil: 'networkidle2', timeout: DELAI_MS })
     await page.type('input[name=username]', env.CAS_IDENTIFIANT)
     await page.type('input[name=password]', env.CAS_MOT_DE_PASSE)
     await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle2', timeout: DELAI_MS }), page.click('[name=submit]')])
