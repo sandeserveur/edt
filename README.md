@@ -56,3 +56,7 @@ npm run dev
 ```
 
 To build the image yourself instead of pulling it: `docker compose up -d --build`.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

@@ -4,3 +4,6 @@ build
 donnees
 .git
 .env
+.github
+tests
+.env.*

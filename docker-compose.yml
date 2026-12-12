@@ -5,6 +5,10 @@ services:
     container_name: edt
     restart: unless-stopped
     init: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     ports:
       - "${PORT:-8700}:3000"
     env_file: .env

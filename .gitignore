@@ -3,3 +3,5 @@ build
 .svelte-kit
 donnees
 .env
+.pytest_cache/
+.ruff_cache/
