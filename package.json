@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
-    "start": "node build"
+    "start": "node build",
+    "test": "node --test tests/"
   },
   "devDependencies": {
     "@sveltejs/adapter-node": "^5.2.12",

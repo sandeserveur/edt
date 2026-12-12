@@ -12,6 +12,7 @@ db.exec(`CREATE TABLE IF NOT EXISTS cours (
   enseignants TEXT NOT NULL,
   est_entreprise INTEGER NOT NULL
 )`)
+db.exec('CREATE INDEX IF NOT EXISTS cours_debut ON cours (debut)')
 
 export function listerCours() {
   return db.prepare('SELECT * FROM cours ORDER BY debut').all().map(c => ({
@@ -29,7 +30,7 @@ export function listerCours() {
 }
 
 export function remplacerCours(cours) {
-  const inserer = db.prepare(`INSERT INTO cours VALUES (@uid, @debut, @fin, @titre, @type, @matiere, @salle, @groupes, @enseignants, @est_entreprise)`)
+  const inserer = db.prepare(`INSERT OR REPLACE INTO cours VALUES (@uid, @debut, @fin, @titre, @type, @matiere, @salle, @groupes, @enseignants, @est_entreprise)`)
   db.transaction(() => {
     db.exec('DELETE FROM cours')
     for (const c of cours) {

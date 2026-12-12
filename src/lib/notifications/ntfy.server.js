@@ -2,8 +2,8 @@ import { env } from '$env/dynamic/private'
 
 export async function notifier({ titre, message, priorite = 3, tags = [], chemin = '/' }) {
   if (!env.NTFY_URL) return
-  const url = new URL(env.NTFY_URL)
   try {
+    const url = new URL(env.NTFY_URL)
     await fetch(url.origin, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },

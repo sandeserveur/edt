@@ -15,8 +15,22 @@ self.addEventListener('activate', e => {
   )
 })
 
+async function viderDonnees() {
+  const cache = await caches.open(CACHE)
+  const requetes = await cache.keys()
+  await Promise.all(requetes.filter(r => !STATIQUES.includes(new URL(r.url).pathname)).map(r => cache.delete(r)))
+}
+
+self.addEventListener('message', e => {
+  if (e.data === 'deconnexion') e.waitUntil(viderDonnees())
+})
+
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url)
+  if (url.origin === location.origin && url.pathname === '/api/logout') {
+    e.respondWith(fetch(e.request).finally(viderDonnees))
+    return
+  }
   if (e.request.method !== 'GET' || url.origin !== location.origin) return
   const cle = e.request.mode === 'navigate' ? '/' : e.request
   e.respondWith((async () => {

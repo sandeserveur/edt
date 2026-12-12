@@ -3,6 +3,7 @@ import { env } from '$env/dynamic/private'
 import db from '$lib/server/db.js'
 
 db.exec('CREATE TABLE IF NOT EXISTS sessions (jeton_hash TEXT PRIMARY KEY, expire_le INTEGER NOT NULL)')
+db.exec('CREATE INDEX IF NOT EXISTS sessions_expire_le ON sessions (expire_le)')
 db.exec('CREATE TABLE IF NOT EXISTS mot_de_passe (id INTEGER PRIMARY KEY CHECK (id = 1), hash TEXT NOT NULL)')
 
 export const DUREE_SESSION_S = 30 * 86400

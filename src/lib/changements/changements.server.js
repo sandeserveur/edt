@@ -11,6 +11,7 @@ db.exec(`CREATE TABLE IF NOT EXISTS changements (
   apres TEXT,
   vu INTEGER NOT NULL DEFAULT 0
 )`)
+db.exec('CREATE INDEX IF NOT EXISTS changements_vu ON changements (vu, detecte_le)')
 
 const resume = c => ({ debut: c.debut, fin: c.fin, salle: c.salle })
 

@@ -26,9 +26,10 @@ async function notifierNouvelles(nouvelles) {
 
 async function recuperer() {
   const releve = await recupererReleve()
+  const premierReleve = db.prepare('SELECT derniere_maj FROM notes_synchro WHERE id = 1').get().derniere_maj === null
   const nouvelles = remplacerReleve(releve)
   db.prepare('UPDATE notes_synchro SET periode = ?, derniere_maj = ?, erreur = NULL WHERE id = 1').run(releve.periode, Date.now())
-  await notifierNouvelles(nouvelles)
+  if (!premierReleve) await notifierNouvelles(nouvelles)
 }
 
 export async function synchroniserNotes() {

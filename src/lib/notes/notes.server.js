@@ -21,6 +21,7 @@ db.exec(`CREATE TABLE IF NOT EXISTS notes (
   coefficient REAL NOT NULL,
   ajoutee_le INTEGER NOT NULL
 )`)
+db.exec('CREATE INDEX IF NOT EXISTS notes_ajoutee_le ON notes (ajoutee_le)')
 
 function clesPronote(notes) {
   const occurrences = new Map()
@@ -50,7 +51,7 @@ export function remplacerReleve({ ues, matieres, notes }) {
     const inserer = db.prepare('INSERT INTO notes (matiere, cle_pronote, note, bareme, coefficient, ajoutee_le) VALUES (?, ?, ?, ?, ?, ?)')
     for (const n of nouvelles) inserer.run(n.matiere, n.cle, n.note, n.bareme, n.coefficient, maintenant)
   })()
-  return anciennes.size ? nouvelles : []
+  return nouvelles
 }
 
 export function lireNotes() {

@@ -8,13 +8,21 @@ const INTERVALLE_NOTES_MS = 6 * 3600000
 export function demarrerPlanificateur() {
   let derniersNotes = 0
   const tour = async () => {
-    await synchroniser()
-    await envoyerRappels().catch(() => {})
-    if (Date.now() - derniersNotes >= INTERVALLE_NOTES_MS) {
-      derniersNotes = Date.now()
-      await synchroniserNotes()
+    try {
+      await synchroniser()
+      await envoyerRappels().catch(() => {})
+      if (Date.now() - derniersNotes >= INTERVALLE_NOTES_MS) {
+        derniersNotes = Date.now()
+        await synchroniserNotes()
+      }
+    } catch {
+    } finally {
+      let minutes = 15
+      try {
+        minutes = Math.max(1, Number(lireReglages().intervalle_maj_min) || 15)
+      } catch {}
+      setTimeout(tour, minutes * 60000)
     }
-    setTimeout(tour, Math.max(1, lireReglages().intervalle_maj_min) * 60000)
   }
   tour()
 }
