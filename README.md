@@ -1,58 +1,58 @@
 # EDT
 
-Appli web perso pour les étudiants de l'Université Côte d'Azur : emploi du temps ADE, notes PRONOTE, partiels et notifications sur le téléphone.
+A personal web app for Université Côte d'Azur students: ADE timetable, PRONOTE grades, exams and phone notifications.
 
-- **Emploi du temps** synchronisé avec ADE : vue 1, 3, 5 ou 7 jours et vue mois, glissement entre les semaines, cours du moment en haut.
-- **Changements détectés** (cours ajouté, annulé, déplacé, changement de salle) avec notification.
-- **Partiels, QCM, oraux** : à marquer depuis la fiche d'un cours, avec compte à rebours et rappels.
-- **Notes PRONOTE** récupérées automatiquement, moyennes par matière et par UE.
-- **Événements à toi** : appui long sur un créneau vide pour ajouter un oral, un rendez-vous, un cours manquant…
-- **Mémos** sur chaque cours, jours de congé, couleurs et noms de matières modifiables.
+- **Timetable** synced with ADE: 1, 3, 5 or 7-day views and a month view, swipe between weeks, current class pinned at the top.
+- **Change detection** (class added, cancelled, moved, room change) with notifications.
+- **Exams, quizzes, orals**: flag them from a class's details, with a countdown and reminders.
+- **PRONOTE grades** fetched automatically, with averages per subject and per teaching unit (UE).
+- **Your own events**: long-press an empty slot to add an oral, an appointment, a missing class…
+- **Notes** on every class, days off, editable subject colors and names.
 
-Chacun héberge sa propre copie : tes identifiants restent chez toi.
+Everyone hosts their own copy, so your credentials stay with you.
 
 ## Installation
 
-Il faut [Docker](https://docs.docker.com/get-docker/) (Docker Desktop sur Windows ou Mac).
+You need [Docker](https://docs.docker.com/get-docker/) (Docker Desktop on Windows or Mac).
 
-1. Crée un dossier `edt` et télécharge dedans [`docker-compose.yml`](docker-compose.yml) et [`.env.example`](.env.example).
-2. Renomme `.env.example` en `.env` et remplis-le (tout est expliqué dedans).
-3. Dans ce dossier, lance :
+1. Create an `edt` folder and download [`docker-compose.yml`](docker-compose.yml) and [`.env.example`](.env.example) into it.
+2. Rename `.env.example` to `.env` and fill it in (every setting is explained inside).
+3. In that folder, run:
 
    ```sh
    docker compose up -d
    ```
 
-4. Ouvre http://localhost:8700, choisis ton mot de passe, puis renseigne ton **numéro étudiant** dans **Réglages**.
+4. Open http://localhost:8700, choose your password, then enter your **student number** in **Settings**.
 
-L'appli se met ensuite à jour toute seule. Pour récupérer une nouvelle version :
+The app then updates its data on its own. To get a new version:
 
 ```sh
 docker compose pull && docker compose up -d
 ```
 
-## Notifications sur le téléphone
+## Phone notifications
 
-1. Installe l'appli **ntfy** (Android ou iOS).
-2. Dans `.env`, mets `NTFY_URL=https://ntfy.sh/` suivi d'un nom de sujet long et impossible à deviner, par exemple `https://ntfy.sh/edt-marie-8f3k2q`.
-3. Dans ntfy, abonne-toi à ce même sujet.
+1. Install the **ntfy** app (Android or iOS).
+2. In `.env`, set `NTFY_URL=https://ntfy.sh/` followed by a long, unguessable topic name, for example `https://ntfy.sh/edt-marie-8f3k2q`.
+3. In ntfy, subscribe to that same topic.
 
-## Y accéder depuis ton téléphone
+## Access from your phone
 
-L'appli tourne sur ta machine. Pour l'ouvrir ailleurs, le plus simple est [Tailscale](https://tailscale.com/) (gratuit) sur ton ordinateur et ton téléphone, puis l'adresse `http://<nom-de-ta-machine>:8700`. Pense à mettre cette adresse dans `URL_APP`.
+The app runs on your machine. To open it elsewhere, the simplest option is [Tailscale](https://tailscale.com/) (free) on your computer and phone, then go to `http://<your-machine-name>:8700`. Remember to put that address in `URL_APP`.
 
-Depuis le navigateur du téléphone, **Ajouter à l'écran d'accueil** l'installe comme une appli.
+In your phone's browser, **Add to Home Screen** installs it like an app.
 
-## Autre filière ou autre établissement
+## Other programs or schools
 
-- `FILIERE` : le code de ta filière tel qu'il apparaît dans ADE (`SI4`, `MAM4`…).
-- `URL_PRONOTE` et `ADE_PROJET` : seulement si ton PRONOTE ou ton ADE ne sont pas ceux de Polytech Nice.
+- `FILIERE`: your program code as it appears in ADE (`SI4`, `MAM4`…).
+- `URL_PRONOTE` and `ADE_PROJET`: only if your PRONOTE or ADE instance isn't Polytech Nice's.
 
-## Développement
+## Development
 
 ```sh
 npm install
 npm run dev
 ```
 
-Pour construire l'image toi-même au lieu de la télécharger : `docker compose up -d --build`.
+To build the image yourself instead of pulling it: `docker compose up -d --build`.
