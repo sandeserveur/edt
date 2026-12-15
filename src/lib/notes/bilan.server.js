@@ -5,6 +5,13 @@ import { lireNotes } from './notes.server.js'
 import { lierEpreuves } from './epreuves.server.js'
 import { calculerMoyennes } from './moyennes.js'
 
+export function moyennesParPeriode(donnees, epreuves = []) {
+  return donnees.periodes.map(periode => {
+    const garder = liste => liste.filter(e => e.periode === periode)
+    return { periode, ...calculerMoyennes({ ues: garder(donnees.ues), matieres: garder(donnees.matieres), notes: garder(donnees.notes) }, epreuves) }
+  })
+}
+
 export function bilanNotes() {
   const donnees = lireNotes()
   const maintenant = Date.now()
@@ -12,11 +19,11 @@ export function bilanNotes() {
     .filter(p => p.fin >= maintenant)
     .map(p => ({ ...p, ...afficherMatiere(p.matiere) }))
   const epreuves = lierEpreuves(aVenir, donnees.matieres)
-  const { ues, epreuves: objectifs } = calculerMoyennes(donnees, epreuves)
-  const objectifParUid = new Map(objectifs.map(o => [o.uid, o]))
+  const parPeriode = moyennesParPeriode(donnees, epreuves)
+  const objectifParUid = new Map(parPeriode.flatMap(p => p.epreuves).map(o => [o.uid, o]))
   return {
-    ues,
-    matieres: donnees.matieres.map(m => m.libelle),
+    periodes: parPeriode.map(p => ({ libelle: p.periode, ues: p.ues })),
+    matieres: [...new Set(donnees.matieres.map(m => m.libelle))],
     epreuves: epreuves.map(e => ({ ...e, ...objectifParUid.get(e.uid) }))
   }
 }
