@@ -3,13 +3,14 @@ import { listerCoursAvecEvenements } from '#lib/evenements/evenements.server.js'
 import { afficherMatiere } from '#lib/reglages/matieres.server.js'
 import { ajouterPartielCours, ajouterPartielPerso, resoudrePartiels } from '#lib/partiels/partiels.server.js'
 import { NATURES } from '#lib/partiels/natures.js'
+import { lireCorps } from '#lib/server/corps.js'
 
 export function GET() {
   return json(resoudrePartiels(listerCoursAvecEvenements()).map(p => ({ ...p, ...afficherMatiere(p.matiere) })))
 }
 
 export async function POST({ request }) {
-  const { uid, perso, nature = 'partiel' } = await request.json()
+  const { uid, perso, nature = 'partiel' } = await lireCorps(request)
   if (!(nature in NATURES)) return new Response('Nature invalide', { status: 400 })
   if (uid) {
     const cours = listerCoursAvecEvenements().find(c => c.uid === uid)
