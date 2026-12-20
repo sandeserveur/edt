@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { validerMatiere } from '../src/lib/reglages/validation.js'
+import { reglageValide, validerMatiere } from '../src/lib/reglages/validation.js'
 
 test('accepts a valid subject and normalizes it', () => {
   assert.deepEqual(validerMatiere({ cle: 'Maths', nom: ' Algebra ', couleur: '#A1B2C3', fusionVers: null }), {
@@ -34,4 +34,23 @@ test('rejects invalid names and merge targets', () => {
 
 test('rejects non-object bodies', () => {
   for (const corps of [null, 'text', [], 3]) assert.throws(() => validerMatiere(corps), /Corps/)
+})
+
+test('bounds numeric settings', () => {
+  assert.equal(reglageValide('jours_avant', 365, 180), true)
+  assert.equal(reglageValide('jours_avant', 366, 180), false)
+  assert.equal(reglageValide('jours_apres', -1, 180), false)
+  assert.equal(reglageValide('intervalle_maj_min', 4, 15), false)
+  assert.equal(reglageValide('intervalle_maj_min', 5, 15), true)
+  assert.equal(reglageValide('intervalle_maj_min', 1441, 15), false)
+  assert.equal(reglageValide('fenetre_changements_jours', 0, 14), false)
+  assert.equal(reglageValide('jours_affiches', 7, 5), true)
+  assert.equal(reglageValide('jours_avant', 1.5, 180), false)
+  assert.equal(reglageValide('jours_avant', '30', 180), false)
+})
+
+test('checks non-numeric settings by type', () => {
+  assert.equal(reglageValide('vue_mois', true, false), true)
+  assert.equal(reglageValide('vue_mois', 1, false), false)
+  assert.equal(reglageValide('numero_etudiant', '123', ''), true)
 })

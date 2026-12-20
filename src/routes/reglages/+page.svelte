@@ -39,10 +39,10 @@
 
 <form onsubmit={enregistrer}>
   <label>Numéro étudiant <input bind:value={reglages.numero_etudiant} inputmode="numeric" /></label>
-  <label>Mise à jour toutes les (min) <input type="number" min="1" bind:value={reglages.intervalle_maj_min} /></label>
-  <label>Jours récupérés avant aujourd'hui <input type="number" min="0" bind:value={reglages.jours_avant} /></label>
-  <label>Jours récupérés après aujourd'hui <input type="number" min="0" bind:value={reglages.jours_apres} /></label>
-  <label>Changements surveillés sur (jours) <input type="number" min="1" bind:value={reglages.fenetre_changements_jours} /></label>
+  <label>Mise à jour toutes les (min) <input type="number" min="5" max="1440" bind:value={reglages.intervalle_maj_min} /></label>
+  <label>Jours récupérés avant aujourd'hui <input type="number" min="0" max="365" bind:value={reglages.jours_avant} /></label>
+  <label>Jours récupérés après aujourd'hui <input type="number" min="0" max="365" bind:value={reglages.jours_apres} /></label>
+  <label>Changements surveillés sur (jours) <input type="number" min="1" max="365" bind:value={reglages.fenetre_changements_jours} /></label>
   <button>Enregistrer</button>
   {#if message}<span>{message}</span>{/if}
 </form>
