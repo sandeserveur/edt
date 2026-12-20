@@ -1,6 +1,6 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
-import { env } from '$env/dynamic/private'
-import db from '$lib/server/db.js'
+import * as env from '$app/env/private'
+import db from '#lib/server/db.js'
 
 db.exec('CREATE TABLE IF NOT EXISTS sessions (jeton_hash TEXT PRIMARY KEY, expire_le INTEGER NOT NULL)')
 db.exec('CREATE INDEX IF NOT EXISTS sessions_expire_le ON sessions (expire_le)')

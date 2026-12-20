@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit'
-import { env } from '$env/dynamic/private'
-import { DUREE_SESSION_S, LONGUEUR_MIN, creerSession, definirMotDePasse, estBloque, motDePasseDefini, noterEchec, verifierMotDePasse } from '$lib/auth/auth.server.js'
+import * as env from '$app/env/private'
+import { DUREE_SESSION_S, LONGUEUR_MIN, creerSession, definirMotDePasse, estBloque, motDePasseDefini, noterEchec, verifierMotDePasse } from '#lib/auth/auth.server.js'
 
 export function GET() {
   return json({ aDefinir: !motDePasseDefini(), longueurMin: LONGUEUR_MIN })

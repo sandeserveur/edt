@@ -1,6 +1,6 @@
-import db from '$lib/server/db.js'
-import { listerCours } from '$lib/edt/cours.server.js'
-import { lireReglages } from '$lib/reglages/reglages.server.js'
+import db from '#lib/server/db.js'
+import { listerCours } from '#lib/edt/cours.server.js'
+import { lireReglages } from '#lib/reglages/reglages.server.js'
 
 db.exec(`CREATE TABLE IF NOT EXISTS evenements (
   id INTEGER PRIMARY KEY,

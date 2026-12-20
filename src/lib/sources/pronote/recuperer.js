@@ -1,5 +1,5 @@
 import puppeteer from 'puppeteer-core'
-import { env } from '$env/dynamic/private'
+import * as env from '$app/env/private'
 import { lireReleve } from './releve.js'
 
 const URL_PRONOTE_DEFAUT = 'https://sco.polytech.unice.fr/1/etudiant?identifiant=4Dv6GCy25dNG8Bb4'

@@ -1,4 +1,4 @@
-import { synchroniserNotes } from '$lib/notes/synchro.server.js'
+import { synchroniserNotes } from '#lib/notes/synchro.server.js'
 
 export async function POST() {
   await synchroniserNotes()

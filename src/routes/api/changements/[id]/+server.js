@@ -1,4 +1,4 @@
-import { marquerVu } from '$lib/changements/changements.server.js'
+import { marquerVu } from '#lib/changements/changements.server.js'
 
 export function POST({ params }) {
   marquerVu(Number(params.id))

@@ -2,9 +2,9 @@
   import { onMount } from 'svelte'
   import { afterNavigate } from '$app/navigation'
   import { page } from '$app/state'
-  import { api } from '$lib/api.js'
-  import { demarrerSynchro } from '$lib/edt/synchro.svelte.js'
-  import { compteur, rafraichirCompteur } from '$lib/changements/compteur.svelte.js'
+  import { api } from '#lib/api.js'
+  import { demarrerSynchro } from '#lib/edt/synchro.svelte.js'
+  import { compteur, rafraichirCompteur } from '#lib/changements/compteur.svelte.js'
 
   let { children } = $props()
 

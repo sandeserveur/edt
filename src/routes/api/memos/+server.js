@@ -1,5 +1,5 @@
-import { listerCoursAvecEvenements } from '$lib/evenements/evenements.server.js'
-import { ecrireMemo } from '$lib/memos/memos.server.js'
+import { listerCoursAvecEvenements } from '#lib/evenements/evenements.server.js'
+import { ecrireMemo } from '#lib/memos/memos.server.js'
 
 export async function PUT({ request }) {
   const { uid, texte } = await request.json()

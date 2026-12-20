@@ -1,4 +1,4 @@
-import { env } from '$env/dynamic/private'
+import * as env from '$app/env/private'
 import { parserIcal } from './parser.js'
 
 const URL_ADE_DEFAUT = 'https://edt.univ-cotedazur.fr/jsp/custom/modules/plannings/anonymous_cal.jsp'

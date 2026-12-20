@@ -1,4 +1,4 @@
-import db from '$lib/server/db.js'
+import db from '#lib/server/db.js'
 
 db.exec(`CREATE TABLE IF NOT EXISTS cours (
   uid TEXT PRIMARY KEY,

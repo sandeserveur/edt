@@ -1,6 +1,6 @@
 <script>
-  import { api } from '$lib/api.js'
-  import { demarrerSynchro } from '$lib/edt/synchro.svelte.js'
+  import { api } from '#lib/api.js'
+  import { demarrerSynchro } from '#lib/edt/synchro.svelte.js'
 
   let { data } = $props()
 
