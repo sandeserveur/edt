@@ -20,7 +20,7 @@
     "vite": "^8.4.2"
   },
   "dependencies": {
-    "better-sqlite3": "^11.10.0",
+    "better-sqlite3": "^13.2.0",
     "puppeteer-core": "^26.3.0"
   }
 }
