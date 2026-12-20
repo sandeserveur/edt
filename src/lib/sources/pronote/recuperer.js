@@ -4,6 +4,7 @@ import { lireReleve } from './releve.js'
 
 const URL_PRONOTE_DEFAUT = 'https://sco.polytech.unice.fr/1/etudiant?identifiant=4Dv6GCy25dNG8Bb4'
 const DELAI_MS = 60000
+const CHOIX_PERIODE = '[role=combobox][aria-label="Sélectionnez une période"]'
 
 const pause = ms => new Promise(r => setTimeout(r, ms))
 
@@ -25,7 +26,29 @@ async function cliquerTexte(page, texte, delai = DELAI_MS) {
   }
 }
 
-export async function recupererReleve() {
+function chercher(objet, cle) {
+  if (!objet || typeof objet !== 'object') return undefined
+  if (Array.isArray(objet[cle])) return objet[cle]
+  for (const valeur of Object.values(objet)) {
+    const trouve = chercher(valeur, cle)
+    if (trouve) return trouve
+  }
+}
+
+function attendreReleve(page) {
+  const reponse = page.waitForResponse(
+    async r => r.url().includes('appelfonction') && (await r.text()).includes('"id":"PageReleveDeNotes"'),
+    { timeout: DELAI_MS * 3 }
+  )
+  reponse.catch(() => {})
+  return reponse
+}
+
+async function donneesReleve(reponse) {
+  return JSON.parse(await (await reponse).text()).dataSec.data
+}
+
+export async function recupererReleves() {
   if (!env.CAS_IDENTIFIANT || !env.CAS_MOT_DE_PASSE) throw new Error('Identifiants université non renseignés')
   const navigateur = await puppeteer.launch({
     executablePath: env.CHEMIN_CHROMIUM ?? '/usr/bin/chromium',
@@ -34,11 +57,17 @@ export async function recupererReleve() {
   try {
     const page = await navigateur.newPage()
     await page.setViewport({ width: 1280, height: 900 })
-    const reponse = page.waitForResponse(
-      async r => r.url().includes('appelfonction') && (await r.text()).includes('"id":"PageReleveDeNotes"'),
-      { timeout: DELAI_MS * 3 }
-    )
-    reponse.catch(() => {})
+    let periodes = null
+    page.on('response', async r => {
+      if (periodes || !r.url().includes('appelfonction')) return
+      try {
+        const texte = await r.text()
+        if (!texte.includes('"listePeriodes"')) return
+        const liste = chercher(JSON.parse(texte), 'listePeriodes')?.filter(p => p.L && p.dates)
+        if (liste?.length) periodes = liste.map(p => p.L)
+      } catch {}
+    })
+    const premier = attendreReleve(page)
     await page.goto(env.URL_PRONOTE || URL_PRONOTE_DEFAUT, { waitUntil: 'networkidle2', timeout: DELAI_MS })
     await page.type('input[name=username]', env.CAS_IDENTIFIANT)
     await page.type('input[name=password]', env.CAS_MOT_DE_PASSE)
@@ -47,7 +76,18 @@ export async function recupererReleve() {
     await cliquerTexte(page, 'Fermer', 5000).catch(() => {})
     await cliquerTexte(page, 'Résultats')
     await cliquerTexte(page, 'Notes')
-    return lireReleve(JSON.parse(await (await reponse).text()).dataSec.data)
+    const donneesAffichees = await donneesReleve(premier)
+    const affichee = (await page.$eval(CHOIX_PERIODE, e => e.innerText.trim())) || 'Période'
+    const releves = [lireReleve(donneesAffichees, affichee)]
+    for (const periode of periodes ?? []) {
+      if (periode === affichee) continue
+      const reponse = attendreReleve(page)
+      await page.click(CHOIX_PERIODE)
+      await cliquerTexte(page, periode, 10000)
+      releves.push(lireReleve(await donneesReleve(reponse), periode))
+    }
+    const ordre = periodes ?? [affichee]
+    return releves.map(r => ({ ...r, ordre: ordre.indexOf(r.periode) }))
   } finally {
     await navigateur.close()
   }
