@@ -1,5 +1,5 @@
 import { json } from '@sveltejs/kit'
-import { ajouterEvenement, valider } from '$lib/evenements/evenements.server.js'
+import { ajouterEvenement, valider } from '#lib/evenements/evenements.server.js'
 
 export async function POST({ request }) {
   const { valeurs, erreur } = valider(await request.json())

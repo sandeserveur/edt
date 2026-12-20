@@ -1,6 +1,6 @@
 import { building } from '$app/environment'
-import { sessionValide } from '$lib/auth/auth.server.js'
-import { demarrerPlanificateur } from '$lib/server/planificateur.server.js'
+import { sessionValide } from '#lib/auth/auth.server.js'
+import { demarrerPlanificateur } from '#lib/server/planificateur.server.js'
 
 const PUBLIQUES = ['/login', '/api/login', '/manifest.webmanifest', '/service-worker.js', '/apple-touch-icon.png']
 

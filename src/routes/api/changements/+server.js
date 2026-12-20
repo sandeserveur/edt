@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit'
-import { afficherMatiere } from '$lib/reglages/matieres.server.js'
-import { listerChangements, toutMarquerVu } from '$lib/changements/changements.server.js'
+import { afficherMatiere } from '#lib/reglages/matieres.server.js'
+import { listerChangements, toutMarquerVu } from '#lib/changements/changements.server.js'
 
 export function GET() {
   return json(listerChangements().map(c => ({ ...c, ...afficherMatiere(c.matiere) })))

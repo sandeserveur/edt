@@ -1,8 +1,8 @@
 <script>
   import { onMount } from 'svelte'
   import { ajouterJours, cleJour, estAujourdhui, formaterHeure, heureDecimale } from './dates.js'
-  import { NATURES } from '$lib/partiels/natures.js'
-  import { LIBELLES_CHANGEMENT } from '$lib/changements/libelles.js'
+  import { NATURES } from '#lib/partiels/natures.js'
+  import { LIBELLES_CHANGEMENT } from '#lib/changements/libelles.js'
   import { HAUTEUR_ENTETE } from './mesures.js'
   import { salleCourte } from './salle.js'
 

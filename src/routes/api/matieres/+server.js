@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit'
-import { listerCours } from '$lib/edt/cours.server.js'
-import { listerMatieres, modifierMatiere } from '$lib/reglages/matieres.server.js'
-import { validerMatiere } from '$lib/reglages/validation.js'
+import { listerCours } from '#lib/edt/cours.server.js'
+import { listerMatieres, modifierMatiere } from '#lib/reglages/matieres.server.js'
+import { validerMatiere } from '#lib/reglages/validation.js'
 
 export function GET() {
   return json(listerMatieres(listerCours().filter(c => !c.estEntreprise).map(c => c.matiere)))

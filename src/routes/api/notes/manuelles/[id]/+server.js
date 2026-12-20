@@ -1,4 +1,4 @@
-import { supprimerNoteManuelle } from '$lib/notes/notes.server.js'
+import { supprimerNoteManuelle } from '#lib/notes/notes.server.js'
 
 export function DELETE({ params }) {
   supprimerNoteManuelle(Number(params.id))

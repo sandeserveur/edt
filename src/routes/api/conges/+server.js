@@ -1,4 +1,4 @@
-import { definirConge } from '$lib/edt/conges.server.js'
+import { definirConge } from '#lib/edt/conges.server.js'
 
 export async function PUT({ request }) {
   const { date, conge } = await request.json()

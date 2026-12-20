@@ -1,4 +1,4 @@
-import { supprimerPartiel } from '$lib/partiels/partiels.server.js'
+import { supprimerPartiel } from '#lib/partiels/partiels.server.js'
 
 export function DELETE({ params }) {
   supprimerPartiel(Number(params.id))

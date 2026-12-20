@@ -1,7 +1,7 @@
 export async function api(url, { methode = 'GET', corps } = {}) {
   const reponse = await fetch(url, {
     method: methode,
-    headers: corps === undefined ? {} : { 'content-type': 'application/json' },
+    headers: methode === 'GET' ? {} : { 'content-type': 'application/json' },
     body: corps === undefined ? undefined : JSON.stringify(corps)
   })
   if (reponse.status === 401) {
