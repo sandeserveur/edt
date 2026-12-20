@@ -1,9 +1,9 @@
 <script>
   import { invalidate } from '$app/navigation'
-  import { api } from '$lib/api.js'
-  import { estAujourdhui, formaterHeure } from '$lib/edt/dates.js'
-  import { formaterNombre, nomMatiere, nomUe } from '$lib/notes/libelles.js'
-  import { MINIMUM_MATIERE } from '$lib/notes/moyennes.js'
+  import { api } from '#lib/api.js'
+  import { estAujourdhui, formaterHeure } from '#lib/edt/dates.js'
+  import { formaterNombre, nomMatiere, nomUe } from '#lib/notes/libelles.js'
+  import { MINIMUM_MATIERE } from '#lib/notes/moyennes.js'
 
   const STATUTS = ['ok', 'sous-moyenne', 'sous-minimum', 'vide']
 

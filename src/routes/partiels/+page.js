@@ -1,4 +1,4 @@
-import { charger } from '$lib/charger.js'
+import { charger } from '#lib/charger.js'
 
 export async function load({ fetch, depends }) {
   depends('app:edt')

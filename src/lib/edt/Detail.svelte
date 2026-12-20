@@ -1,8 +1,8 @@
 <script>
   import { fade, fly } from 'svelte/transition'
   import { cleJour, formaterDate, formaterHeure } from './dates.js'
-  import { NATURES } from '$lib/partiels/natures.js'
-  import { LIBELLES_CHANGEMENT_DETAIL } from '$lib/changements/libelles.js'
+  import { NATURES } from '#lib/partiels/natures.js'
+  import { LIBELLES_CHANGEMENT_DETAIL } from '#lib/changements/libelles.js'
 
   let { cours, conges, onclose, onpartiel, onconge, onmemo, onmodifier } = $props()
 

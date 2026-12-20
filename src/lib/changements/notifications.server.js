@@ -1,6 +1,6 @@
-import { notifier } from '$lib/notifications/ntfy.server.js'
-import { formaterHeureSeule, formaterJourHeure } from '$lib/notifications/format.server.js'
-import { afficherMatiere } from '$lib/reglages/matieres.server.js'
+import { notifier } from '#lib/notifications/ntfy.server.js'
+import { formaterHeureSeule, formaterJourHeure } from '#lib/notifications/format.server.js'
+import { afficherMatiere } from '#lib/reglages/matieres.server.js'
 
 const HORIZON_MS = 48 * 3600000
 const MAX_DETAILLES = 3

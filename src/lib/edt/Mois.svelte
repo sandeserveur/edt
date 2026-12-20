@@ -1,6 +1,6 @@
 <script>
   import { ajouterJours, cleJour, debutVue, estAujourdhui } from './dates.js'
-  import { NATURES } from '$lib/partiels/natures.js'
+  import { NATURES } from '#lib/partiels/natures.js'
 
   let { cours, conges, mois, onjour, onchanger } = $props()
 

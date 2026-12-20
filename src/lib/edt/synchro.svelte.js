@@ -1,5 +1,5 @@
 import { invalidate } from '$app/navigation'
-import { api } from '$lib/api.js'
+import { api } from '#lib/api.js'
 
 const ECART_MIN_MS = 60000
 

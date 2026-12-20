@@ -1,8 +1,8 @@
-import db from '$lib/server/db.js'
-import { recupererCours } from '$lib/sources/ade/recuperer.js'
-import { lireReglages } from '$lib/reglages/reglages.server.js'
-import { detecterChangements } from '$lib/changements/changements.server.js'
-import { notifierChangements } from '$lib/changements/notifications.server.js'
+import db from '#lib/server/db.js'
+import { recupererCours } from '#lib/sources/ade/recuperer.js'
+import { lireReglages } from '#lib/reglages/reglages.server.js'
+import { detecterChangements } from '#lib/changements/changements.server.js'
+import { notifierChangements } from '#lib/changements/notifications.server.js'
 import { listerCours, remplacerCours } from './cours.server.js'
 
 db.exec('CREATE TABLE IF NOT EXISTS synchro (id INTEGER PRIMARY KEY CHECK (id = 1), derniere_maj INTEGER, erreur TEXT)')

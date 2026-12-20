@@ -1,7 +1,9 @@
-import { build, files, version } from '$service-worker'
+import { immutable, assets } from '$app/manifest'
+import { version } from '$app/env'
+import { asset } from '$app/paths'
 
 const CACHE = `edt-${version}`
-const STATIQUES = [...build, ...files]
+const STATIQUES = [...immutable, ...assets].map(f => asset(f.path))
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(cache => cache.addAll(STATIQUES)).then(() => self.skipWaiting()))

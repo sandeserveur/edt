@@ -1,4 +1,4 @@
-import db from '$lib/server/db.js'
+import db from '#lib/server/db.js'
 import { NATURES } from './natures.js'
 
 db.exec(`CREATE TABLE IF NOT EXISTS partiels (

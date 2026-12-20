@@ -1,5 +1,5 @@
-import { matiereExiste } from '$lib/notes/notes.server.js'
-import { reglerEpreuve } from '$lib/notes/epreuves.server.js'
+import { matiereExiste } from '#lib/notes/notes.server.js'
+import { reglerEpreuve } from '#lib/notes/epreuves.server.js'
 
 export async function PUT({ request }) {
   const { uid, matiere, coefficient } = await request.json()

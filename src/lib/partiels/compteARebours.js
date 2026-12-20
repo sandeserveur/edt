@@ -1,4 +1,4 @@
-import { debutJour } from '$lib/edt/dates.js'
+import { debutJour } from '#lib/edt/dates.js'
 
 export function compteARebours(timestamp) {
   const jours = Math.round((debutJour(timestamp) - debutJour(new Date())) / 86400000)

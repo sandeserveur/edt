@@ -1,10 +1,10 @@
 <script>
   import { invalidate } from '$app/navigation'
-  import { api } from '$lib/api.js'
-  import { cleJour, formaterDate, formaterHeure } from '$lib/edt/dates.js'
-  import { compteARebours } from '$lib/partiels/compteARebours.js'
-  import { NATURES } from '$lib/partiels/natures.js'
-  import { formaterNombre, nomMatiere } from '$lib/notes/libelles.js'
+  import { api } from '#lib/api.js'
+  import { cleJour, formaterDate, formaterHeure } from '#lib/edt/dates.js'
+  import { compteARebours } from '#lib/partiels/compteARebours.js'
+  import { NATURES } from '#lib/partiels/natures.js'
+  import { formaterNombre, nomMatiere } from '#lib/notes/libelles.js'
 
   let { data } = $props()
 
