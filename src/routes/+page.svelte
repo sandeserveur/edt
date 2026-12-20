@@ -1,15 +1,15 @@
 <script>
   import { invalidate } from '$app/navigation'
-  import { api } from '$lib/api.js'
-  import Grille from '$lib/edt/Grille.svelte'
-  import Detail from '$lib/edt/Detail.svelte'
-  import Heures from '$lib/edt/Heures.svelte'
-  import Bandeau from '$lib/edt/Bandeau.svelte'
-  import Mois from '$lib/edt/Mois.svelte'
-  import FormulaireEvenement from '$lib/edt/FormulaireEvenement.svelte'
-  import { etatSynchro } from '$lib/edt/synchro.svelte.js'
-  import { HAUTEUR_ENTETE, HAUTEUR_HEURE_MIN, MARGE_BAS } from '$lib/edt/mesures.js'
-  import { ajouterJours, ajouterMois, cleJour, debutJour, debutVue, estAujourdhui, formaterHeure, heureDecimale, pasVue, premierDuMois } from '$lib/edt/dates.js'
+  import { api } from '#lib/api.js'
+  import Grille from '#lib/edt/Grille.svelte'
+  import Detail from '#lib/edt/Detail.svelte'
+  import Heures from '#lib/edt/Heures.svelte'
+  import Bandeau from '#lib/edt/Bandeau.svelte'
+  import Mois from '#lib/edt/Mois.svelte'
+  import FormulaireEvenement from '#lib/edt/FormulaireEvenement.svelte'
+  import { etatSynchro } from '#lib/edt/synchro.svelte.js'
+  import { HAUTEUR_ENTETE, HAUTEUR_HEURE_MIN, MARGE_BAS } from '#lib/edt/mesures.js'
+  import { ajouterJours, ajouterMois, cleJour, debutJour, debutVue, estAujourdhui, formaterHeure, heureDecimale, pasVue, premierDuMois } from '#lib/edt/dates.js'
 
   const CHOIX_JOURS = [1, 3, 5, 7]
 

@@ -1,4 +1,4 @@
-import { modifierEvenement, supprimerEvenement, valider } from '$lib/evenements/evenements.server.js'
+import { modifierEvenement, supprimerEvenement, valider } from '#lib/evenements/evenements.server.js'
 
 export async function PUT({ params, request }) {
   const { valeurs, erreur } = valider(await request.json())

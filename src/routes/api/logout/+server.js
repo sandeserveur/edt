@@ -1,4 +1,4 @@
-import { supprimerSession } from '$lib/auth/auth.server.js'
+import { supprimerSession } from '#lib/auth/auth.server.js'
 
 export function POST({ cookies }) {
   supprimerSession(cookies.get('session'))

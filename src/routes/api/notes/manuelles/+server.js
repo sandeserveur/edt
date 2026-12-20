@@ -1,4 +1,4 @@
-import { ajouterNoteManuelle, matiereExiste } from '$lib/notes/notes.server.js'
+import { ajouterNoteManuelle, matiereExiste } from '#lib/notes/notes.server.js'
 
 export async function POST({ request }) {
   const { periode, matiere, libelle = '', note, bareme, coefficient } = await request.json()

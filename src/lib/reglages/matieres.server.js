@@ -1,4 +1,4 @@
-import db from '$lib/server/db.js'
+import db from '#lib/server/db.js'
 
 db.exec('CREATE TABLE IF NOT EXISTS matieres (cle TEXT PRIMARY KEY, nom TEXT, couleur TEXT, fusion_vers TEXT)')
 

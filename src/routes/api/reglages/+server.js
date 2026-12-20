@@ -1,5 +1,5 @@
 import { json } from '@sveltejs/kit'
-import { ecrireReglages, lireReglages } from '$lib/reglages/reglages.server.js'
+import { ecrireReglages, lireReglages } from '#lib/reglages/reglages.server.js'
 
 export function GET() {
   return json(lireReglages())

@@ -1,4 +1,4 @@
-import { env } from '$env/dynamic/private'
+import * as env from '$app/env/private'
 
 export async function notifier({ titre, message, priorite = 3, tags = [], chemin = '/' }) {
   if (!env.NTFY_URL) return

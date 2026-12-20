@@ -1,4 +1,4 @@
-import db from '$lib/server/db.js'
+import db from '#lib/server/db.js'
 
 const colonnes = table => db.prepare('SELECT name FROM pragma_table_info(?)').all(table).map(c => c.name)
 const aMigrer = table => {

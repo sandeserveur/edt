@@ -1,9 +1,9 @@
 <script>
   import { invalidate } from '$app/navigation'
-  import { api } from '$lib/api.js'
-  import { rafraichirCompteur } from '$lib/changements/compteur.svelte.js'
-  import { LIBELLES_CHANGEMENT } from '$lib/changements/libelles.js'
-  import { formaterDate, formaterHeure } from '$lib/edt/dates.js'
+  import { api } from '#lib/api.js'
+  import { rafraichirCompteur } from '#lib/changements/compteur.svelte.js'
+  import { LIBELLES_CHANGEMENT } from '#lib/changements/libelles.js'
+  import { formaterDate, formaterHeure } from '#lib/edt/dates.js'
 
   let { data } = $props()
 

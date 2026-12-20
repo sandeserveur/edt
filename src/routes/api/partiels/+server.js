@@ -1,8 +1,8 @@
 import { json } from '@sveltejs/kit'
-import { listerCoursAvecEvenements } from '$lib/evenements/evenements.server.js'
-import { afficherMatiere } from '$lib/reglages/matieres.server.js'
-import { ajouterPartielCours, ajouterPartielPerso, resoudrePartiels } from '$lib/partiels/partiels.server.js'
-import { NATURES } from '$lib/partiels/natures.js'
+import { listerCoursAvecEvenements } from '#lib/evenements/evenements.server.js'
+import { afficherMatiere } from '#lib/reglages/matieres.server.js'
+import { ajouterPartielCours, ajouterPartielPerso, resoudrePartiels } from '#lib/partiels/partiels.server.js'
+import { NATURES } from '#lib/partiels/natures.js'
 
 export function GET() {
   return json(resoudrePartiels(listerCoursAvecEvenements()).map(p => ({ ...p, ...afficherMatiere(p.matiere) })))
