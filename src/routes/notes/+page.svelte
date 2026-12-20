@@ -10,13 +10,16 @@
   let { data } = $props()
 
   let releve = $derived(data.releve)
+  let choisie = $state(null)
+  let parDefaut = $derived(releve.periodes.findLast(p => p.ues.some(u => u.statut !== 'vide'))?.libelle ?? releve.periodes[0]?.libelle)
+  let active = $derived(releve.periodes.find(p => p.libelle === (choisie ?? parDefaut)) ?? { libelle: null, ues: [] })
   let actualisation = $state(false)
   let ajoutPour = $state(null)
   let saisie = $state({ note: '', bareme: 20, coefficient: 1, libelle: '' })
   let erreur = $state('')
 
   let derniereMaj = $derived(releve.derniereMaj ? new Date(releve.derniereMaj) : null)
-  let comptes = $derived(Object.fromEntries(STATUTS.map(s => [s, releve.ues.filter(u => u.statut === s).length])))
+  let comptes = $derived(Object.fromEntries(STATUTS.map(s => [s, active.ues.filter(u => u.statut === s).length])))
 
   const moyenne = valeur => (valeur === null ? '—' : formaterNombre(Math.round(valeur * 100) / 100))
 
@@ -36,7 +39,7 @@
   async function ajouter(e) {
     e.preventDefault()
     try {
-      await api('/api/notes/manuelles', { methode: 'POST', corps: { matiere: ajoutPour, ...saisie } })
+      await api('/api/notes/manuelles', { methode: 'POST', corps: { periode: active.libelle, matiere: ajoutPour, ...saisie } })
     } catch (err) {
       erreur = err.message
       return
@@ -52,7 +55,7 @@
 </script>
 
 <div class="entete">
-  <h1>Notes{releve.periode ? ` · ${releve.periode}` : ''}</h1>
+  <h1>Notes</h1>
   <button onclick={actualiser} disabled={actualisation}>{actualisation ? 'Actualisation…' : 'Actualiser'}</button>
 </div>
 <p class="etat">
@@ -60,13 +63,21 @@
   {#if releve.erreur}<span class="erreur">· {releve.erreur}</span>{/if}
 </p>
 
+{#if releve.periodes.length > 1}
+  <div class="onglets">
+    {#each releve.periodes as p (p.libelle)}
+      <button class:actif={p.libelle === active.libelle} onclick={() => (choisie = p.libelle)}>{p.libelle}</button>
+    {/each}
+  </div>
+{/if}
+
 <div class="resume">
   <span class="ok"><strong>{comptes.ok}</strong> UE au-dessus de 10</span>
   {#if comptes['sous-moyenne'] + comptes['sous-minimum']}<span class="alerte"><strong>{comptes['sous-moyenne'] + comptes['sous-minimum']}</strong> à rattraper</span>{/if}
   {#if comptes.vide}<span><strong>{comptes.vide}</strong> sans note</span>{/if}
 </div>
 
-{#each releve.ues as ue (ue.libelle)}
+{#each active.ues as ue (ue.libelle)}
   <section class="ue">
     <header>
       <div>
@@ -119,6 +130,9 @@
   .entete { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .etat { margin: 0 0 12px; font-size: 12px; color: var(--texte-discret); }
   .erreur { color: var(--erreur); }
+  .onglets { display: flex; gap: 6px; margin-bottom: 12px; }
+  .onglets button { flex: 1; padding: 8px; border-radius: 10px; background: var(--surface); color: var(--texte-doux); }
+  .onglets button.actif { background: var(--accent); color: var(--texte); font-weight: 700; }
   .resume {
     display: flex;
     flex-wrap: wrap;
