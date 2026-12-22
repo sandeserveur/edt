@@ -96,7 +96,7 @@
       <div class="matiere" class:sans-poids={matiere.coefficient === 0}>
         <div class="ligne">
           <span class="nom">{nomMatiere(matiere.libelle)} <span class="details">coef {formaterNombre(matiere.coefficient)}</span></span>
-          <span class="moyenne" class:basse={matiere.coefficient > 0 && matiere.moyenne !== null && matiere.moyenne < MINIMUM_MATIERE}>{moyenne(matiere.moyenne)}</span>
+          <span class="moyenne" class:basse={matiere.coefficient > 0 && matiere.moyenne !== null && matiere.moyenne < MINIMUM_MATIERE}>{#if matiere.depuisBulletin}<span class="details">bulletin </span>{/if}{moyenne(matiere.moyenne)}</span>
         </div>
         <div class="notes">
           {#each matiere.notes as note (note.id)}

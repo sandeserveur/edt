@@ -1,6 +1,7 @@
 import puppeteer from 'puppeteer-core'
 import * as env from '$app/env/private'
 import { lireReleve } from './releve.js'
+import { lireBulletin } from './bulletin.js'
 
 const URL_PRONOTE_DEFAUT = 'https://sco.polytech.unice.fr/1/etudiant?identifiant=4Dv6GCy25dNG8Bb4'
 const DELAI_MS = 60000
@@ -35,17 +36,51 @@ function chercher(objet, cle) {
   }
 }
 
-function attendreReleve(page) {
+function attendrePage(page, id) {
   const reponse = page.waitForResponse(
-    async r => r.url().includes('appelfonction') && (await r.text()).includes('"id":"PageReleveDeNotes"'),
+    async r => r.url().includes('appelfonction') && (await r.text()).includes(`"id":"${id}"`),
     { timeout: DELAI_MS * 3 }
   )
   reponse.catch(() => {})
   return reponse
 }
 
-async function donneesReleve(reponse) {
+async function donneesPage(reponse) {
   return JSON.parse(await (await reponse).text()).dataSec.data
+}
+
+async function cliquerMenu(page, texte) {
+  const limite = Date.now() + DELAI_MS
+  while (!(await page.evaluate(t => {
+    const element = [...document.querySelectorAll('*')].filter(e => e.offsetParent && e.innerText?.trim() === t).pop()
+    element?.click()
+    return Boolean(element)
+  }, texte))) {
+    if (Date.now() > limite) throw new Error(`« ${texte} » introuvable sur PRONOTE`)
+    await pause(500)
+  }
+}
+
+async function choixPeriodeVisible(page) {
+  return (await page.evaluateHandle(s => [...document.querySelectorAll(s)].filter(e => e.offsetParent).pop(), CHOIX_PERIODE)).asElement()
+}
+
+async function lireBulletins(page, periodes) {
+  const premier = attendrePage(page, 'PageBulletin')
+  await cliquerMenu(page, 'Bulletin')
+  const donnees = await donneesPage(premier)
+  const choix = await choixPeriodeVisible(page)
+  const affichee = choix ? await choix.evaluate(e => e.innerText.trim()) : null
+  const bulletins = new Map()
+  if (affichee) bulletins.set(affichee, lireBulletin(donnees))
+  for (const periode of periodes) {
+    if (bulletins.has(periode)) continue
+    const reponse = attendrePage(page, 'PageBulletin')
+    await (await choixPeriodeVisible(page)).click()
+    await cliquerTexte(page, periode, 10000)
+    bulletins.set(periode, lireBulletin(await donneesPage(reponse)))
+  }
+  return bulletins
 }
 
 export async function recupererReleves() {
@@ -67,7 +102,7 @@ export async function recupererReleves() {
         if (liste?.length) periodes = liste.map(p => p.L)
       } catch {}
     })
-    const premier = attendreReleve(page)
+    const premier = attendrePage(page, 'PageReleveDeNotes')
     await page.goto(env.URL_PRONOTE || URL_PRONOTE_DEFAUT, { waitUntil: 'networkidle2', timeout: DELAI_MS })
     await page.type('input[name=username]', env.CAS_IDENTIFIANT)
     await page.type('input[name=password]', env.CAS_MOT_DE_PASSE)
@@ -76,18 +111,19 @@ export async function recupererReleves() {
     await cliquerTexte(page, 'Fermer', 5000).catch(() => {})
     await cliquerTexte(page, 'Résultats')
     await cliquerTexte(page, 'Notes')
-    const donneesAffichees = await donneesReleve(premier)
+    const donneesAffichees = await donneesPage(premier)
     const affichee = (await page.$eval(CHOIX_PERIODE, e => e.innerText.trim())) || 'Période'
     const releves = [lireReleve(donneesAffichees, affichee)]
     for (const periode of periodes ?? []) {
       if (periode === affichee) continue
-      const reponse = attendreReleve(page)
+      const reponse = attendrePage(page, 'PageReleveDeNotes')
       await page.click(CHOIX_PERIODE)
       await cliquerTexte(page, periode, 10000)
-      releves.push(lireReleve(await donneesReleve(reponse), periode))
+      releves.push(lireReleve(await donneesPage(reponse), periode))
     }
     const ordre = periodes ?? [affichee]
-    return releves.map(r => ({ ...r, ordre: ordre.indexOf(r.periode) }))
+    const bulletins = await lireBulletins(page, ordre).catch(() => null)
+    return releves.map(r => ({ ...r, ordre: ordre.indexOf(r.periode), bulletin: bulletins?.get(r.periode) ?? null }))
   } finally {
     await navigateur.close()
   }

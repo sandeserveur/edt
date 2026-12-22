@@ -34,6 +34,7 @@ db.transaction(() => {
     libelle TEXT NOT NULL,
     ue TEXT NOT NULL,
     coefficient REAL NOT NULL,
+    moyenne_bulletin REAL,
     PRIMARY KEY (periode, libelle)
   )`)
   db.exec(`CREATE TABLE IF NOT EXISTS notes (
@@ -54,7 +55,7 @@ db.transaction(() => {
     db.exec('DROP TABLE notes_ue_ancienne')
   }
   if (migration.includes('notes_matieres')) {
-    db.prepare('INSERT INTO notes_matieres SELECT ?, libelle, ue, coefficient FROM notes_matieres_ancienne').run(periodeMigree)
+    db.prepare('INSERT INTO notes_matieres (periode, libelle, ue, coefficient) SELECT ?, libelle, ue, coefficient FROM notes_matieres_ancienne').run(periodeMigree)
     db.exec('DROP TABLE notes_matieres_ancienne')
   }
   if (migration.includes('notes')) {
@@ -63,6 +64,7 @@ db.transaction(() => {
       .run(periodeMigree, periodeMigree)
   }
 })()
+if (!colonnes('notes_matieres').includes('moyenne_bulletin')) db.exec('ALTER TABLE notes_matieres ADD COLUMN moyenne_bulletin REAL')
 db.exec('CREATE INDEX IF NOT EXISTS notes_ajoutee_le ON notes (ajoutee_le)')
 
 function clesPronote(notes) {
@@ -87,13 +89,20 @@ export function remplacerReleves(releves) {
   db.transaction(() => {
     const periode = db.prepare('INSERT INTO notes_periodes VALUES (?, ?) ON CONFLICT(libelle) DO UPDATE SET ordre = excluded.ordre')
     const ue = db.prepare('INSERT INTO notes_ue VALUES (@periode, @libelle, @coefficient, @ects, @ordre)')
-    const matiere = db.prepare('INSERT OR REPLACE INTO notes_matieres VALUES (@periode, @libelle, @ue, @coefficient)')
+    const matiere = db.prepare(
+      'INSERT OR REPLACE INTO notes_matieres (periode, libelle, ue, coefficient, moyenne_bulletin) VALUES (@periode, @libelle, @ue, @coefficient, @moyenneBulletin)'
+    )
+    const bulletinsPrecedents = db.prepare('SELECT libelle, moyenne_bulletin FROM notes_matieres WHERE periode = ?')
     for (const r of releves) {
+      const precedents = new Map(bulletinsPrecedents.all(r.periode).map(m => [m.libelle, m.moyenne_bulletin]))
       periode.run(r.periode, r.ordre)
       db.prepare('DELETE FROM notes_ue WHERE periode = ?').run(r.periode)
       db.prepare('DELETE FROM notes_matieres WHERE periode = ?').run(r.periode)
       for (const u of r.ues) ue.run(u)
-      for (const m of r.matieres) matiere.run(m)
+      for (const m of r.matieres) {
+        const moyenneBulletin = r.bulletin ? r.bulletin.get(m.libelle) : precedents.get(m.libelle)
+        matiere.run({ ...m, moyenneBulletin: moyenneBulletin ?? null })
+      }
     }
     const gardees = new Set(actuelles.map(n => n.cle))
     const supprimer = db.prepare('DELETE FROM notes WHERE cle_pronote = ?')
@@ -108,7 +117,7 @@ export function lireNotes() {
   return {
     periodes: db.prepare('SELECT libelle FROM notes_periodes ORDER BY ordre, libelle').all().map(p => p.libelle),
     ues: db.prepare('SELECT * FROM notes_ue ORDER BY ordre, libelle').all(),
-    matieres: db.prepare('SELECT * FROM notes_matieres ORDER BY libelle').all(),
+    matieres: db.prepare('SELECT * FROM notes_matieres ORDER BY libelle').all().map(({ moyenne_bulletin, ...m }) => ({ ...m, moyenneBulletin: moyenne_bulletin })),
     notes: db.prepare('SELECT * FROM notes ORDER BY ajoutee_le, id').all().map(n => ({
       id: n.id,
       periode: n.periode,

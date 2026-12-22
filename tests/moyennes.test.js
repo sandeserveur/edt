@@ -71,3 +71,34 @@ test('lists subjects without notes nor exams as remaining', () => {
   })
   assert.deepEqual(ues[0].restant, ['B'])
 })
+
+test('uses the report card average for a subject without notes', () => {
+  const { ues } = calculerMoyennes({
+    ues: [ue],
+    matieres: [{ libelle: 'A', ue: 'UE1', coefficient: 1, moyenneBulletin: 13.5 }, { libelle: 'B', ue: 'UE1', coefficient: 1, moyenneBulletin: null }],
+    notes: [note('B', 12)]
+  })
+  assert.equal(ues[0].matieres[0].moyenne, 13.5)
+  assert.equal(ues[0].matieres[0].depuisBulletin, true)
+  assert.equal(ues[0].matieres[1].depuisBulletin, false)
+  assert.equal(ues[0].moyenne, 12.75)
+  assert.deepEqual(ues[0].restant, [])
+})
+
+test('replaces the computed average with the report card one instead of adding it', () => {
+  const { ues } = calculerMoyennes({
+    ues: [ue],
+    matieres: [{ libelle: 'A', ue: 'UE1', coefficient: 1, moyenneBulletin: 14 }],
+    notes: [note('A', 10)]
+  })
+  assert.equal(ues[0].matieres[0].moyenne, 14)
+  assert.equal(ues[0].moyenne, 14)
+})
+
+test('projects upcoming exams from the report card average', () => {
+  const { ues } = calculerMoyennes(
+    { ues: [ue], matieres: [{ libelle: 'A', ue: 'UE1', coefficient: 1, moyenneBulletin: 8 }], notes: [] },
+    [{ uid: 'e1', matiere: 'A', coefficient: 1, titre: 'Partiel A' }]
+  )
+  assert.equal(ues[0].besoin, 12)
+})

@@ -16,8 +16,14 @@ function statut(comptees, moyenne) {
   return moyenne >= MOYENNE_UE ? 'ok' : 'sous-moyenne'
 }
 
-function projeter(matiere, epreuves) {
+function notesConnues(matiere) {
   const notes = matiere.notes.filter(n => n.coefficient > 0)
+  if (!matiere.depuisBulletin) return notes
+  return [{ note: matiere.moyenne, bareme: 20, coefficient: somme(notes, n => n.coefficient) || 1 }]
+}
+
+function projeter(matiere, epreuves) {
+  const notes = notesConnues(matiere)
   const poidsConnu = somme(notes, n => n.coefficient)
   const poidsAVenir = somme(epreuves, e => e.coefficient)
   if (!poidsConnu && !poidsAVenir) return { fixe: 0, variable: 1, total: 0 }
@@ -46,8 +52,15 @@ export function calculerMoyennes({ ues, matieres, notes }, epreuves = []) {
       .filter(m => m.ue === ue.libelle)
       .map(m => {
         const notesMatiere = notes.filter(n => n.matiere === m.libelle)
-        const moyenne = moyennePonderee(notesMatiere.map(n => ({ valeur: (n.note / n.bareme) * 20, coefficient: n.coefficient })))
-        return { ...m, notes: notesMatiere, moyenne, epreuves: epreuves.filter(e => e.matiere === m.libelle) }
+        const calculee = moyennePonderee(notesMatiere.map(n => ({ valeur: (n.note / n.bareme) * 20, coefficient: n.coefficient })))
+        const bulletin = m.moyenneBulletin ?? null
+        return {
+          ...m,
+          notes: notesMatiere,
+          moyenne: bulletin ?? calculee,
+          depuisBulletin: bulletin !== null,
+          epreuves: epreuves.filter(e => e.matiere === m.libelle)
+        }
       })
     const moyenne = moyennePonderee(matieresUe.map(m => ({ valeur: m.moyenne, coefficient: m.coefficient })))
     const comptees = matieresUe.filter(m => m.coefficient > 0)
@@ -61,7 +74,7 @@ export function calculerMoyennes({ ues, matieres, notes }, epreuves = []) {
       }
     }
     const restant = [
-      ...comptees.filter(m => !m.notes.length && !m.epreuves.length).map(m => m.libelle),
+      ...comptees.filter(m => !m.notes.length && !m.depuisBulletin && !m.epreuves.length).map(m => m.libelle),
       ...comptees.flatMap(m => m.epreuves.map(e => e.titre))
     ]
     return { ...ue, matieres: matieresUe, moyenne, statut: statut(comptees, moyenne), besoin, restant }

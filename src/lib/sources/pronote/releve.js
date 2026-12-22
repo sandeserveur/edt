@@ -1,4 +1,4 @@
-function nombre(champ) {
+export function nombre(champ) {
   const valeur = Number.parseFloat(String(champ?.V ?? '').replace(',', '.'))
   return Number.isFinite(valeur) ? valeur : null
 }
