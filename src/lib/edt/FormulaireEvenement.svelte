@@ -1,5 +1,8 @@
 <script>
   import { fade, fly } from 'svelte/transition'
+  import Icone from '#lib/ui/Icone.svelte'
+
+  const NUANCIER = ['#2f80ed', '#7c5cf0', '#e05297', '#e5484d', '#f08c2e', '#e2b714', '#30a46c', '#12a5a5']
 
   let { valeurs, onenregistrer, onsupprimer, onclose } = $props()
 
@@ -39,73 +42,85 @@
   }
 </script>
 
-<div class="fond" onclick={fermer} role="presentation" transition:fade={{ duration: 150 }}></div>
-<form class="panneau" onsubmit={enregistrer} transition:fly={{ y: 300, duration: 200 }}>
-  <div class="bande" style="background:{f.couleur}"></div>
-  <h2>{f.id ? "Modifier l'événement" : 'Nouvel événement'}</h2>
-  <div class="genre">
+<div class="fond-modal" onclick={fermer} role="presentation" transition:fade={{ duration: 150 }}></div>
+<form class="feuille" onsubmit={enregistrer} transition:fly={{ y: 300, duration: 220 }} style="--couleur:{f.couleur}">
+  <div class="poignee"></div>
+  <header>
+    <h2>{f.id ? "Modifier l'événement" : 'Nouvel événement'}</h2>
+    <button type="button" class="bouton-icone" onclick={onclose} aria-label="Fermer"><Icone nom="fermer" /></button>
+  </header>
+  <div class="segmente genre">
     <button type="button" class:actif={f.genre === 'perso'} onclick={() => (f.genre = 'perso')}>Perso</button>
     <button type="button" class:actif={f.genre === 'cours'} onclick={() => (f.genre = 'cours')}>Cours</button>
   </div>
   {#if f.genre === 'cours'}<p class="aide">Tu pourras le marquer Partiel, QCM ou Oral depuis sa fiche, comme un cours ADE.</p>{/if}
   <label class="champ">Titre <input bind:value={f.titre} required placeholder="Oral d'anglais" /></label>
-  <label class="champ">Date <input type="date" bind:value={f.date} required /></label>
-  <label class="case"><input type="checkbox" bind:checked={f.journee} /> Journée entière</label>
+  <div class="ligne">
+    <label class="champ">Date <input type="date" bind:value={f.date} required /></label>
+    <label class="case"><input type="checkbox" bind:checked={f.journee} /> Journée entière</label>
+  </div>
   {#if !f.journee}
     <div class="ligne">
       <label class="champ">Début <input type="time" bind:value={f.debut} required /></label>
       <label class="champ">Fin <input type="time" bind:value={f.fin} required /></label>
     </div>
   {/if}
-  <label class="champ">Lieu (optionnel) <input bind:value={f.lieu} /></label>
-  <div class="ligne">
-    <label class="champ">Couleur <input type="color" bind:value={f.couleur} /></label>
-    <label class="champ">Répétition
-      <select bind:value={f.repetition}>
-        <option value="aucune">Aucune</option>
-        <option value="hebdo">Chaque semaine</option>
-      </select>
-    </label>
+  <label class="champ">Lieu <input bind:value={f.lieu} placeholder="Optionnel" /></label>
+  <div class="champ">
+    Couleur
+    <div class="nuancier">
+      {#each NUANCIER as couleur}
+        <button type="button" class="nuance" class:choisie={f.couleur.toLowerCase() === couleur} style="background:{couleur}" onclick={() => (f.couleur = couleur)} aria-label="Couleur {couleur}"></button>
+      {/each}
+      <label class="nuance perso" class:choisie={!NUANCIER.includes(f.couleur.toLowerCase())} aria-label="Autre couleur">
+        <input type="color" bind:value={f.couleur} />
+      </label>
+    </div>
   </div>
+  <label class="champ">Répétition
+    <select bind:value={f.repetition}>
+      <option value="aucune">Aucune</option>
+      <option value="hebdo">Chaque semaine</option>
+    </select>
+  </label>
   {#if f.repetition === 'hebdo'}
     <label class="champ">Jusqu'au (optionnel) <input type="date" bind:value={f.jusqua} min={f.date} /></label>
   {/if}
-  {#if erreur}<p class="erreur">{erreur}</p>{/if}
-  <div class="actions">
-    <button class="principal">Enregistrer</button>
-    <button type="button" onclick={onclose}>Annuler</button>
-    {#if f.id}<button type="button" class="danger" onclick={onsupprimer}>Supprimer</button>{/if}
-  </div>
+  {#if erreur}<p class="message-erreur"><Icone nom="attention" taille={18} />{erreur}</p>{/if}
+  <button class="bouton-principal enregistrer">Enregistrer</button>
+  {#if f.id}<button type="button" class="bouton-danger supprimer" onclick={onsupprimer}><Icone nom="poubelle" taille={18} />Supprimer</button>{/if}
 </form>
 
 <style>
-  .fond { position: fixed; inset: 0; z-index: 20; background: #0009; }
-  .panneau {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 21;
-    max-height: 90vh;
-    overflow: auto;
-    padding: 14px 20px calc(24px + env(safe-area-inset-bottom));
-    border-radius: 16px 16px 0 0;
-    background: var(--surface);
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  h2 { font-size: 22px; font-weight: 800; }
+  .genre { margin-bottom: 14px; }
+  .aide { margin: -6px 0 14px; font-size: 13px; color: var(--texte-3); }
+  .champ { margin-bottom: 14px; }
+  .ligne { display: flex; gap: 12px; align-items: flex-end; }
+  .ligne .champ { min-width: 0; }
+  .ligne input { width: 100%; }
+  .case { display: flex; flex: 1; gap: 10px; align-items: center; min-height: 44px; margin-bottom: 14px; font-size: 15px; }
+  .nuancier { display: flex; flex-wrap: wrap; gap: 10px; }
+  .nuance {
+    position: relative;
+    width: 36px;
+    min-width: 0;
+    height: 36px;
+    min-height: 0;
+    padding: 0;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px #ffffff26;
   }
-  .bande { width: 48px; height: 5px; margin: 0 auto 16px; border-radius: 3px; }
-  h2 { margin: 0 0 12px; font-size: 22px; }
-  .champ { display: flex; flex-direction: column; gap: 4px; flex: 1; margin-bottom: 10px; font-size: 14px; color: var(--texte-doux); }
-  .champ input[type='color'] { width: 100%; height: 40px; padding: 2px; }
-  .ligne { display: flex; gap: 10px; }
-  .genre { display: flex; margin-bottom: 10px; border-radius: 8px; overflow: hidden; }
-  .genre button { flex: 1; border-radius: 0; padding: 8px; }
-  .genre button.actif { background: var(--accent); color: #fff; }
-  .aide { margin: 0 0 10px; font-size: 12px; color: var(--texte-discret); }
-  .case { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; font-size: 15px; }
-  .case input { width: 20px; height: 20px; }
-  .erreur { color: var(--erreur); }
-  .actions { display: flex; gap: 10px; margin-top: 12px; }
-  .actions button { padding: 10px 16px; font-size: 16px; }
-  .principal { background: var(--accent); color: #fff; }
-  .danger { background: var(--danger); margin-left: auto; }
+  .nuance.choisie { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--texte); }
+  .nuance.perso {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: conic-gradient(#f87171, #fbbf24, #4ade80, #60a5fa, #a78bfa, #f472b6, #f87171);
+    cursor: pointer;
+  }
+  .nuance.perso input { width: 100%; height: 100%; min-height: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+  .enregistrer { width: 100%; min-height: 50px; margin-top: 6px; font-size: 16px; }
+  .supprimer { width: 100%; min-height: 46px; margin-top: 10px; }
 </style>

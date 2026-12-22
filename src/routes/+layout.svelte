@@ -1,22 +1,27 @@
 <script>
+  import '../app.css'
   import { onMount } from 'svelte'
   import { afterNavigate } from '$app/navigation'
   import { page } from '$app/state'
   import { api } from '#lib/api.js'
   import { demarrerSynchro } from '#lib/edt/synchro.svelte.js'
   import { compteur, rafraichirCompteur } from '#lib/changements/compteur.svelte.js'
+  import Icone from '#lib/ui/Icone.svelte'
 
   let { children } = $props()
 
   const liens = [
-    { href: '/', texte: 'EDT' },
-    { href: '/partiels', texte: 'Partiels' },
-    { href: '/changements', texte: 'Changements' },
-    { href: '/notes', texte: 'Notes' }
+    { href: '/', texte: 'EDT', icone: 'calendrier' },
+    { href: '/partiels', texte: 'Partiels', icone: 'sablier' },
+    { href: '/changements', texte: 'Changements', icone: 'cloche' },
+    { href: '/notes', texte: 'Notes', icone: 'diplome' },
+    { href: '/reglages', texte: 'Réglages', icone: 'reglages' }
   ]
 
+  let connecte = $derived(page.url.pathname !== '/login')
+
   onMount(() => {
-    if (page.url.pathname === '/login') return
+    if (!connecte) return
     let arreter = () => {}
     api('/api/reglages')
       .then(r => (arreter = demarrerSynchro(r.intervalle_maj_min)))
@@ -25,92 +30,84 @@
   })
 
   afterNavigate(() => {
-    if (page.url.pathname !== '/login') rafraichirCompteur()
+    if (connecte) rafraichirCompteur()
   })
 </script>
 
-<div class="app">
-  {#if page.url.pathname !== '/login'}
-    <nav>
-      {#each liens as lien}
-        <a href={lien.href} class:actif={page.url.pathname === lien.href}>
-          {lien.texte}
-          {#if lien.href === '/changements' && compteur.nonVus}<span class="pastille">{compteur.nonVus}</span>{/if}
-        </a>
-      {/each}
-      <a href="/reglages" class="reglages" class:actif={page.url.pathname === '/reglages'} aria-label="Réglages">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3" />
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-        </svg>
-      </a>
-    </nav>
-  {/if}
-
+<div class="app" class:avec-nav={connecte}>
   <main>
     {@render children()}
   </main>
+
+  {#if connecte}
+    <nav aria-label="Navigation principale">
+      {#each liens as lien}
+        {@const actif = page.url.pathname === lien.href}
+        <a href={lien.href} class:actif aria-current={actif ? 'page' : undefined}>
+          <span class="pilule">
+            <Icone nom={lien.icone} taille={22} epaisseur={actif ? 2.2 : 1.8} />
+            {#if lien.href === '/changements' && compteur.nonVus}<span class="pastille chiffre">{compteur.nonVus}</span>{/if}
+          </span>
+          <span class="texte">{lien.texte}</span>
+        </a>
+      {/each}
+    </nav>
+  {/if}
 </div>
 
 <style>
-  :global(:root) {
-    --fond: #15131f;
-    --surface: #1e1b2e;
-    --bouton: #2a2640;
-    --bordure: #3a3358;
-    --accent: #8b6cff;
-    --texte: #ece9f5;
-    --texte-doux: #a9a3c2;
-    --texte-discret: #8f89ad;
-    --texte-faible: #6f6990;
-    --jaune: #ffd166;
-    --erreur: #ff8a8a;
-    --danger: #5a2330;
-  }
-  :global(*) { box-sizing: border-box; }
-  :global(body) {
-    margin: 0;
-    font-family: system-ui, sans-serif;
-    background: var(--fond);
-    color: var(--texte);
-    -webkit-tap-highlight-color: transparent;
-  }
-  :global(button), :global(input), :global(select), :global(textarea) { font: inherit; color: inherit; }
-  :global(button) {
-    background: var(--bouton);
-    border: 0;
-    border-radius: 8px;
-    padding: 6px 12px;
-    cursor: pointer;
-  }
-  :global(input), :global(select), :global(textarea) {
-    padding: 8px;
-    border: 1px solid var(--bordure);
-    border-radius: 8px;
-    background: var(--surface);
-  }
-  :global(h1) { font-size: 20px; }
   .app { display: flex; flex-direction: column; height: 100dvh; }
+  main {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: calc(8px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));
+  }
+  .avec-nav main { padding-bottom: 16px; }
   nav {
     flex-shrink: 0;
-    display: flex;
-    gap: 2px;
-    padding: 12px 8px;
-    padding-top: calc(14px + env(safe-area-inset-top));
-    background: var(--surface);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--bordure);
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(12px);
   }
   nav a {
     display: flex;
-    gap: 4px;
+    flex-direction: column;
     align-items: center;
-    padding: 6px 9px;
-    border-radius: 8px;
-    color: var(--texte-doux);
+    gap: 3px;
+    min-height: 52px;
+    color: var(--texte-3);
     text-decoration: none;
-    white-space: nowrap;
   }
-  nav a.reglages { margin-left: auto; padding: 6px 8px; }
-  nav a.actif { background: var(--bordure); color: #fff; }
-  .pastille { padding: 0 6px; border-radius: 999px; background: var(--jaune); color: var(--fond); font-size: 11px; font-weight: 700; }
-  main { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); }
+  .pilule {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 30px;
+    border-radius: 999px;
+    transition: background var(--duree) var(--courbe);
+  }
+  .texte { font-size: 11px; font-weight: 600; letter-spacing: 0.01em; }
+  nav a.actif { color: var(--texte); }
+  nav a.actif .pilule { background: var(--accent-doux); color: var(--accent); }
+  .pastille {
+    position: absolute;
+    top: -2px;
+    right: 8px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    border: 2px solid var(--surface);
+    background: var(--maintenant);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 14px;
+    text-align: center;
+  }
 </style>

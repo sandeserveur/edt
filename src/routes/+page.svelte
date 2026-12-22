@@ -7,6 +7,7 @@
   import Bandeau from '#lib/edt/Bandeau.svelte'
   import Mois from '#lib/edt/Mois.svelte'
   import FormulaireEvenement from '#lib/edt/FormulaireEvenement.svelte'
+  import Icone from '#lib/ui/Icone.svelte'
   import { etatSynchro } from '#lib/edt/synchro.svelte.js'
   import { HAUTEUR_ENTETE, HAUTEUR_HEURE_MIN, MARGE_BAS } from '#lib/edt/mesures.js'
   import { ajouterJours, ajouterMois, cleJour, debutJour, debutVue, estAujourdhui, formaterHeure, heureDecimale, pasVue, premierDuMois } from '#lib/edt/dates.js'
@@ -221,27 +222,34 @@
 </script>
 
 <div class="page">
-  <div class="barre">
-    <button onclick={allerAujourdhui}>Aujourd'hui</button>
-    <div class="fleches">
-      <button onclick={() => glisserVers(-1)} aria-label="Précédent">‹</button>
-      <button onclick={() => glisserVers(1)} aria-label="Suivant">›</button>
+  <header class="barre">
+    <div class="titre">
+      <h1>{mois}</h1>
+      <p class="etat" class:erreur={donnees.erreur}>
+        {#if etatSynchro.enCours}
+          <span class="point actif"></span>Mise à jour…
+        {:else if donnees.erreur}
+          <Icone nom="attention" taille={13} />{donnees.erreur}
+        {:else if derniereMaj}
+          <span class="point"></span>À jour · {estAujourdhui(derniereMaj) ? '' : `${derniereMaj.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} `}{formaterHeure(derniereMaj)}
+        {/if}
+      </p>
     </div>
-    <div class="choix">
-      {#each CHOIX_JOURS as n}
-        <button class:actif={!vueMois && joursAffiches === n} onclick={() => changerJours(n)}>{n}j</button>
-      {/each}
-      <button class:actif={vueMois} onclick={afficherMois}>Mois</button>
+    <div class="navigation">
+      <button class="bouton-icone" onclick={() => glisserVers(-1)} aria-label="Précédent"><Icone nom="gauche" /></button>
+      <button class="aujourdhui" onclick={allerAujourdhui}>Aujourd'hui</button>
+      <button class="bouton-icone" onclick={() => glisserVers(1)} aria-label="Suivant"><Icone nom="droite" /></button>
     </div>
+  </header>
+
+  <div class="segmente vues" role="tablist" aria-label="Vue">
+    {#each CHOIX_JOURS as n}
+      <button role="tab" aria-selected={!vueMois && joursAffiches === n} class:actif={!vueMois && joursAffiches === n} onclick={() => changerJours(n)}>{n === 1 ? 'Jour' : `${n} j`}</button>
+    {/each}
+    <button role="tab" aria-selected={vueMois} class:actif={vueMois} onclick={afficherMois}>Mois</button>
   </div>
 
   <Bandeau cours={donnees.cours} onselect={selectionner} />
-
-  <p class="etat">
-    <strong class="mois">{mois}</strong>
-    {#if etatSynchro.enCours}Mise à jour…{:else if derniereMaj}Mis à jour {estAujourdhui(derniereMaj) ? '' : `le ${derniereMaj.toLocaleDateString('fr-FR')} `}à {formaterHeure(derniereMaj)}{/if}
-    {#if donnees.erreur}<span class="erreur">· {donnees.erreur}</span>{/if}
-  </p>
 
   {#if vueMois}
     <Mois cours={donnees.cours} conges={donnees.conges} mois={moisAffiche} onjour={ouvrirJour} onchanger={glisserVers} />
@@ -289,15 +297,42 @@
 {/if}
 
 <style>
-  .barre { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
-  .fleches { display: flex; gap: 2px; margin-left: 4px; border-radius: 8px; overflow: hidden; }
-  .fleches button { border-radius: 0; padding: 6px 14px; }
-  .choix { display: flex; margin-left: auto; border-radius: 8px; overflow: hidden; }
-  .choix button { border-radius: 0; padding: 6px 10px; }
-  .choix button.actif { background: var(--accent); color: #fff; }
-  .etat { margin: 16px 0 18px; font-size: 12px; color: var(--texte-discret); }
-  .mois { margin-right: 6px; font-size: 15px; color: var(--texte); text-transform: capitalize; }
-  .erreur { color: var(--erreur); }
+  .barre { display: flex; gap: 8px; align-items: center; min-height: 52px; }
+  .titre { flex: 1; min-width: 0; }
+  h1 {
+    overflow: hidden;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  h1::first-letter { text-transform: uppercase; }
+  .etat {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin: 2px 0 0;
+    overflow: hidden;
+    font-size: 12px;
+    color: var(--texte-3);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .etat.erreur { color: var(--danger); }
+  .point { width: 6px; height: 6px; border-radius: 50%; background: var(--succes); }
+  .point.actif { background: var(--alerte); animation: pulse 1s infinite alternate; }
+  @keyframes pulse { to { opacity: 0.3; } }
+  .navigation { display: flex; align-items: center; gap: 2px; }
+  .aujourdhui {
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--bordure-forte);
+    border-radius: 999px;
+    background: transparent;
+    font-size: 13px;
+  }
+  .vues { margin: 6px 0 4px; }
   .page { display: flex; flex-direction: column; height: 100%; }
   .calendrier { flex: 1; min-height: 0; display: flex; align-items: flex-start; overflow-y: auto; }
   .vue { flex: 1; min-width: 0; overflow-x: clip; touch-action: pan-y; }

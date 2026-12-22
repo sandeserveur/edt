@@ -9,7 +9,7 @@
 <div class="heures" style="height:{HAUTEUR_ENTETE + (heureMax - heureMin) * hauteurHeure + MARGE_BAS}px">
   <div class="coin"></div>
   {#each heures as heure, i}
-    <span style="top:{HAUTEUR_ENTETE + i * hauteurHeure}px">{heure}h</span>
+    <span class:premier={i === 0} style="top:{HAUTEUR_ENTETE + i * hauteurHeure}px">{heure}h</span>
   {/each}
 </div>
 
@@ -17,15 +17,16 @@
   .heures {
     position: relative;
     flex-shrink: 0;
-    width: 32px;
-    font-size: 10px;
-    color: var(--texte-faible);
+    width: 30px;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--texte-3);
   }
   .coin {
     position: sticky;
     top: 0;
     z-index: 3;
-    height: 45px;
+    height: 52px;
     background: var(--fond);
   }
   span {
@@ -33,4 +34,5 @@
     left: 0;
     transform: translateY(-50%);
   }
+  span.premier { transform: translateY(1px); }
 </style>

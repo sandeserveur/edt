@@ -15,38 +15,86 @@
   let duJour = $derived(cours.filter(c => !c.estEntreprise && cleJour(c.debut) === cleJour(maintenant)).toSorted((a, b) => a.debut - b.debut))
   let enCours = $derived(duJour.find(c => c.debut <= maintenant && c.fin > maintenant))
   let ensuite = $derived(duJour.find(c => c.debut > maintenant))
+
+  function duree(ms) {
+    const minutes = Math.max(1, Math.round(ms / 60000))
+    if (minutes < 60) return `${minutes} min`
+    const reste = minutes % 60
+    return `${Math.floor(minutes / 60)} h${reste ? ` ${String(reste).padStart(2, '0')}` : ''}`
+  }
 </script>
 
-{#snippet carte(c, libelle, actuel)}
-  <button class="carte" style="--couleur:{c.couleur}" onclick={() => onselect(c)}>
-    <span class="libelle" class:actuel>{libelle}</span>
-    <span class="nom"><strong>{c.matiereAffichee}</strong>{c.salle ? ` · ${salleCourte(c.salle)}` : ''}</span>
+{#snippet ligne(c, actuel)}
+  <button class="ligne" class:actuel style="--couleur:{c.couleur}" onclick={() => onselect(c)}>
+    <span class="barre"></span>
+    <span class="texte">
+      <span class="quand">
+        {#if actuel}
+          <span class="direct"></span>En cours · fin {formaterHeure(c.fin)} <span class="reste">dans {duree(c.fin - maintenant)}</span>
+        {:else}
+          Ensuite · {formaterHeure(c.debut)} <span class="reste">dans {duree(c.debut - maintenant)}</span>
+        {/if}
+      </span>
+      <strong>{c.matiereAffichee}</strong>
+    </span>
+    {#if c.salle}<span class="salle">{salleCourte(c.salle)}</span>{/if}
   </button>
 {/snippet}
 
 {#if enCours || ensuite}
   <div class="bandeau">
-    {#if enCours}{@render carte(enCours, `Maintenant → ${formaterHeure(enCours.fin)}`, true)}{/if}
-    {#if ensuite}{@render carte(ensuite, `Ensuite · ${formaterHeure(ensuite.debut)}`, false)}{/if}
+    {#if enCours}{@render ligne(enCours, true)}{/if}
+    {#if ensuite}{@render ligne(ensuite, false)}{/if}
   </div>
 {/if}
 
 <style>
-  .bandeau { display: flex; gap: 6px; margin-top: 10px; }
-  .carte {
-    flex: 1;
-    min-width: 0;
+  .bandeau {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    padding: 6px 8px;
-    border-radius: 8px;
-    border-left: 3px solid var(--couleur);
+    margin: 8px 0 4px;
+    overflow: hidden;
+    border-radius: var(--rayon);
     background: var(--surface);
-    font-size: 13px;
+  }
+  .ligne {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 52px;
+    padding: 8px 12px 8px 10px;
+    border-radius: 0;
+    background: transparent;
+    font-weight: 400;
     text-align: left;
   }
-  .libelle { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--texte-doux); }
-  .libelle.actuel { color: var(--erreur); }
-  .nom { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ligne + .ligne { border-top: 1px solid var(--bordure); min-height: 44px; }
+  .barre { align-self: stretch; width: 4px; border-radius: 2px; background: var(--couleur); }
+  .texte { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .quand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--texte-3);
+  }
+  .actuel .quand { color: var(--maintenant); }
+  .reste { font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--texte-3); }
+  .direct { width: 7px; height: 7px; border-radius: 50%; background: var(--maintenant); box-shadow: 0 0 0 3px #ff547033; }
+  strong { overflow: hidden; font-size: 15px; font-weight: 650; white-space: nowrap; text-overflow: ellipsis; }
+  .ligne:not(.actuel) strong { font-size: 14px; font-weight: 550; color: var(--texte-2); }
+  .salle {
+    flex-shrink: 0;
+    padding: 4px 9px;
+    border-radius: var(--rayon-s);
+    background: var(--surface-3);
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .ligne:not(.actuel) .salle { background: var(--surface-2); color: var(--texte-2); font-size: 13px; font-weight: 600; }
 </style>

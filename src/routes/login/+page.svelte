@@ -28,24 +28,30 @@
   }
 </script>
 
-<form onsubmit={connecter}>
-  <h1>EDT</h1>
-  {#if aDefinir}
-    <p class="info">Première connexion : choisis le mot de passe de ton appli.</p>
-    <input type="password" bind:value={motDePasse} placeholder="Nouveau mot de passe" autocomplete="new-password" minlength={longueurMin} required />
-    <input type="password" bind:value={confirmation} placeholder="Confirmer" autocomplete="new-password" minlength={longueurMin} required />
-    <button>Créer et se connecter</button>
-  {:else}
-    <input type="password" bind:value={motDePasse} placeholder="Mot de passe" autocomplete="current-password" required />
-    <button>Se connecter</button>
-  {/if}
-  {#if erreur}<p>{erreur}</p>{/if}
-</form>
+<div class="connexion">
+  <form class="carte" onsubmit={connecter}>
+    <img src="/icones/icone-192.png" alt="" width="72" height="72" />
+    <h1>EDT</h1>
+    {#if aDefinir}
+      <p class="info">Première connexion : choisis le mot de passe de ton appli.</p>
+      <input type="password" bind:value={motDePasse} placeholder="Nouveau mot de passe" autocomplete="new-password" minlength={longueurMin} required />
+      <input type="password" bind:value={confirmation} placeholder="Confirmer" autocomplete="new-password" minlength={longueurMin} required />
+      <button class="bouton-principal">Créer et se connecter</button>
+    {:else}
+      <p class="info">Emploi du temps, partiels et notes</p>
+      <input type="password" bind:value={motDePasse} placeholder="Mot de passe" autocomplete="current-password" required />
+      <button class="bouton-principal">Se connecter</button>
+    {/if}
+    {#if erreur}<p class="erreur">{erreur}</p>{/if}
+  </form>
+</div>
 
 <style>
-  form { display: flex; flex-direction: column; gap: 12px; max-width: 320px; margin: 20vh auto 0; }
-  h1 { text-align: center; }
-  button { background: var(--accent); color: #fff; padding: 10px; }
-  p { color: var(--erreur); text-align: center; }
-  .info { color: var(--texte-doux); }
+  .connexion { display: grid; place-items: center; min-height: 80dvh; }
+  form { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 360px; padding: 28px 20px; text-align: center; }
+  img { align-self: center; border-radius: 18px; box-shadow: var(--ombre); }
+  h1 { font-size: 28px; font-weight: 800; }
+  .info { margin: -4px 0 8px; color: var(--texte-3); font-size: 14px; }
+  button { min-height: 48px; font-size: 16px; }
+  .erreur { margin: 0; color: var(--danger); font-size: 14px; }
 </style>

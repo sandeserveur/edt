@@ -58,12 +58,12 @@
 
 <div class="vue-mois" ontouchstart={debutToucher} ontouchend={finToucher}>
   <div class="grille">
-    {#each ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'] as nom}
+    {#each ['L', 'M', 'M', 'J', 'V', 'S', 'D'] as nom}
       <span class="nom-jour">{nom}</span>
     {/each}
     {#each jours as jour (jour.date.getTime())}
       <button class="jour {jour.genre}" class:hors-mois={jour.horsMois} class:aujourdhui={jour.aujourdhui} onclick={() => onjour(jour.date)}>
-        <span class="numero">{jour.date.getDate()}</span>
+        <span class="numero chiffre">{jour.date.getDate()}</span>
         <span class="epreuves">
           {#each jour.epreuves as nature}<span class="pastille" style="background:{NATURES[nature].couleur}"></span>{/each}
           {#each jour.evenements as couleur}<span class="pastille perso" style="background:{couleur}"></span>{/each}
@@ -72,49 +72,58 @@
     {/each}
   </div>
 
-  <div class="legende">
-    <span><span class="carre ecole"></span>École</span>
-    <span><span class="carre entreprise"></span>Entreprise</span>
-    <span><span class="carre conge"></span>Congé</span>
-    {#each Object.values(NATURES) as { libelle, couleur }}
-      <span><span class="pastille" style="background:{couleur}"></span>{libelle}</span>
-    {/each}
+  <div class="bilan">
+    <div class="tuile"><strong class="chiffre">{bilan.ecole}</strong><span><i class="carre ecole"></i>École</span></div>
+    <div class="tuile"><strong class="chiffre">{bilan.entreprise}</strong><span><i class="carre entreprise"></i>Entreprise</span></div>
+    <div class="tuile"><strong class="chiffre">{bilan.epreuves}</strong><span>Épreuve{bilan.epreuves > 1 ? 's' : ''}</span></div>
   </div>
+  {#if bilan.conge}<p class="conges">dont {bilan.conge} jour{bilan.conge > 1 ? 's' : ''} de congé</p>{/if}
 
-  <p class="bilan">
-    <strong>{bilan.ecole}</strong> jours d'école · <strong>{bilan.entreprise}</strong> en entreprise{bilan.conge ? ` · ${bilan.conge} de congé` : ''} · <strong>{bilan.epreuves}</strong> épreuve{bilan.epreuves > 1 ? 's' : ''}
-  </p>
+  <div class="legende">
+    <span><i class="carre conge"></i>Congé</span>
+    {#each Object.values(NATURES) as { libelle, couleur }}
+      <span><i class="pastille" style="background:{couleur}"></i>{libelle}</span>
+    {/each}
+    <span><i class="pastille perso" style="background:var(--texte-2)"></i>Perso</span>
+  </div>
 </div>
 
 <style>
-  .vue-mois { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; }
+  .vue-mois { flex: 1; min-height: 0; overflow-y: auto; padding-top: 6px; touch-action: pan-y; }
   .grille { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-  .nom-jour { text-align: center; font-size: 11px; color: var(--texte-doux); }
+  .nom-jour { padding-bottom: 4px; text-align: center; font-size: 11px; font-weight: 700; color: var(--texte-3); }
   .jour {
-    height: 62px;
+    position: relative;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    align-items: flex-start;
-    padding: 4px;
-    border-radius: 8px;
+    align-items: center;
+    height: 58px;
+    min-height: 0;
+    padding: 6px 2px 7px;
+    border-radius: 10px;
     background: transparent;
-    text-align: left;
+    font-weight: 500;
   }
-  .jour.ecole, .carre.ecole { background: #3a2f63; }
-  .jour.entreprise, .carre.entreprise { background: #22304a; }
-  .jour.entreprise { border-left: 3px solid #5b8def; }
-  .jour.conge, .carre.conge { background: #2a2733; }
-  .jour.conge .numero { text-decoration: line-through; color: var(--texte-discret); }
-  .jour.hors-mois { opacity: 0.35; }
+  .jour.ecole, .carre.ecole { background: #a78bfa33; }
+  .jour.entreprise, .carre.entreprise { background: #3b82f629; }
+  .jour.entreprise { box-shadow: inset 0 -3px 0 #60a5fab3; }
+  .jour.conge, .carre.conge { background: transparent; outline: 1px dashed var(--bordure-forte); outline-offset: -1px; }
+  .jour.conge .numero { text-decoration: line-through; color: var(--texte-3); }
+  .jour.hors-mois { opacity: 0.3; background: none; box-shadow: none; outline: none; }
+  .jour.hors-mois .epreuves { visibility: hidden; }
   .jour.aujourdhui { box-shadow: inset 0 0 0 2px var(--accent); }
-  .numero { font-size: 13px; }
-  .epreuves { display: flex; flex-wrap: wrap; gap: 3px; }
-  .pastille { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+  .numero { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 14px; }
+  .jour.aujourdhui .numero { background: var(--accent-plein); color: #fff; font-weight: 700; }
+  .epreuves { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; min-height: 7px; }
+  .pastille { display: inline-block; width: 7px; height: 7px; border-radius: 50%; }
   .pastille.perso { border-radius: 2px; }
-  .legende { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; font-size: 12px; color: var(--texte-doux); }
-  .legende > span { display: flex; align-items: center; gap: 4px; }
-  .carre { width: 12px; height: 12px; border-radius: 3px; }
-  .bilan { margin-top: 16px; padding: 10px; border-radius: 10px; background: var(--surface); font-size: 13px; color: var(--texte-doux); }
-  .bilan strong { color: var(--texte); }
+  .bilan { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+  .tuile { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: var(--rayon); background: var(--surface); }
+  .tuile strong { font-size: 24px; font-weight: 800; line-height: 1.1; }
+  .tuile span { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--texte-2); }
+  .conges { margin: 8px 4px 0; font-size: 12px; color: var(--texte-3); }
+  .legende { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 14px 4px 8px; font-size: 12px; color: var(--texte-3); }
+  .legende span { display: flex; align-items: center; gap: 6px; }
+  .carre { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
 </style>
