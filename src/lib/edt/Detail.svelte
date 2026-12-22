@@ -4,50 +4,27 @@
   import { NATURES } from '#lib/partiels/natures.js'
   import { LIBELLES_CHANGEMENT_DETAIL } from '#lib/changements/libelles.js'
   import Icone from '#lib/ui/Icone.svelte'
+  import { glisser } from '#lib/ui/glisser.js'
 
   let { cours, conges, onclose, onpartiel, onconge, onmemo, onmodifier } = $props()
 
   let conge = $derived(conges.includes(cleJour(cours.debut)))
-  let panneau = $state(null)
-  let decalage = $state(0)
-  let toucher = $state(null)
   let memo = $state(cours.memo)
   let groupesOuverts = $state(false)
 
-  function debutToucher(e) {
-    toucher = panneau.scrollTop === 0 && e.target.tagName !== 'TEXTAREA' ? { y: e.touches[0].clientY, temps: Date.now() } : null
-  }
-
-  function bougerToucher(e) {
-    if (!toucher) return
-    decalage = Math.max(0, e.touches[0].clientY - toucher.y)
-  }
-
-  function finToucher() {
-    if (!toucher) return
-    const vitesse = decalage / (Date.now() - toucher.temps)
-    toucher = null
-    if (decalage > 80 || (vitesse > 0.5 && decalage > 20)) onclose()
-    else decalage = 0
-  }
 </script>
 
 <div class="fond-modal" onclick={onclose} role="presentation" transition:fade={{ duration: 150 }}></div>
 <div
   class="feuille"
-  class:glisse={toucher}
-  style="transform:translateY({decalage}px);--couleur:{cours.estEntreprise ? 'var(--info)' : cours.couleur}"
-  bind:this={panneau}
-  ontouchstart={debutToucher}
-  ontouchmove={bougerToucher}
-  ontouchend={finToucher}
-  ontouchcancel={finToucher}
+  style="--couleur:{cours.estEntreprise ? '#94a3b8' : cours.couleur}"
+  use:glisser={onclose}
   role="dialog"
   aria-modal="true"
   aria-label={cours.estEntreprise ? 'Temps en entreprise' : cours.matiereAffichee}
   transition:fly={{ y: 300, duration: 220 }}
 >
-  <div class="poignee"></div>
+  <button type="button" class="poignee"></button>
   <header>
     <span class="pastille-couleur"></span>
     <div class="titre">
@@ -123,8 +100,6 @@
 </div>
 
 <style>
-  .feuille { transition: transform 200ms var(--courbe); }
-  .feuille.glisse { transition: none; }
   header { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
   .pastille-couleur { flex-shrink: 0; width: 6px; align-self: stretch; border-radius: 3px; background: var(--couleur); }
   .titre { flex: 1; min-width: 0; }

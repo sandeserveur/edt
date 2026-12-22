@@ -82,6 +82,8 @@
   {#if nonVus.length > 1}<button class="bouton-fantome" onclick={toutMarquerVu}><Icone nom="valider" taille={18} />Tout vu</button>{/if}
 </header>
 
+<p class="sous-titre">Effacés automatiquement le lendemain du cours, ou 14 jours après avoir été vus.</p>
+
 {#if nonVus.length}
   <h2 class="section-titre">Non vus · {nonVus.length}</h2>
   {#each nonVus as c (c.id)}{@render carte(c)}{/each}
@@ -95,7 +97,7 @@
 {#if !changements.length}
   <div class="vide carte">
     <Icone nom="cloche" taille={32} epaisseur={1.5} />
-    <p>Aucun changement détecté.</p>
+    <p>Aucun changement en cours.</p><p class="explication">Tu seras prévenu ici dès qu'un cours bouge, change de salle ou est annulé.</p>
   </div>
 {/if}
 
@@ -138,4 +140,5 @@
   .changement.vu .apres { color: var(--texte-2); }
   .vide { display: flex; flex-direction: column; align-items: center; gap: 8px; }
   .vide p { margin: 0; }
+  .explication { max-width: 260px; font-size: 13px; color: var(--texte-3); }
 </style>

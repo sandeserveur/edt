@@ -106,8 +106,8 @@
     font-weight: 500;
   }
   .jour.ecole, .carre.ecole { background: #a78bfa33; }
-  .jour.entreprise, .carre.entreprise { background: #3b82f629; }
-  .jour.entreprise { box-shadow: inset 0 -3px 0 #60a5fab3; }
+  .jour.entreprise, .carre.entreprise { background: repeating-linear-gradient(135deg, #94a3b826 0 4px, #94a3b80f 4px 8px); }
+  .jour.entreprise { box-shadow: inset 0 -3px 0 #94a3b899; }
   .jour.conge, .carre.conge { background: transparent; outline: 1px dashed var(--bordure-forte); outline-offset: -1px; }
   .jour.conge .numero { text-decoration: line-through; color: var(--texte-3); }
   .jour.hors-mois { opacity: 0.3; background: none; box-shadow: none; outline: none; }

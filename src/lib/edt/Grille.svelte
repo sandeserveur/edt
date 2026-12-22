@@ -300,17 +300,17 @@
     align-items: center;
     justify-content: flex-start;
     padding-top: 10px;
-    border-left-color: #60a5fa99;
+    border-left-color: #94a3b880;
     background:
-      repeating-linear-gradient(135deg, #60a5fa0c 0 6px, transparent 6px 12px),
-      #131926;
+      repeating-linear-gradient(135deg, #94a3b80d 0 6px, transparent 6px 12px),
+      #17161f;
   }
   .libelle-entreprise {
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: #93c5fdcc;
+    color: #cbd5e1b3;
     white-space: nowrap;
   }
   .compacte .libelle-entreprise { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 10.5px; }

@@ -1,6 +1,7 @@
 <script>
   import { fade, fly } from 'svelte/transition'
   import Icone from '#lib/ui/Icone.svelte'
+  import { glisser } from '#lib/ui/glisser.js'
 
   const NUANCIER = ['#2f80ed', '#7c5cf0', '#e05297', '#e5484d', '#f08c2e', '#e2b714', '#30a46c', '#12a5a5']
 
@@ -43,8 +44,8 @@
 </script>
 
 <div class="fond-modal" onclick={fermer} role="presentation" transition:fade={{ duration: 150 }}></div>
-<form class="feuille" onsubmit={enregistrer} transition:fly={{ y: 300, duration: 220 }} style="--couleur:{f.couleur}">
-  <div class="poignee"></div>
+<form class="feuille" onsubmit={enregistrer} transition:fly={{ y: 300, duration: 220 }} style="--couleur:{f.couleur}" use:glisser={fermer}>
+  <button type="button" class="poignee"></button>
   <header>
     <h2>{f.id ? "Modifier l'événement" : 'Nouvel événement'}</h2>
     <button type="button" class="bouton-icone" onclick={onclose} aria-label="Fermer"><Icone nom="fermer" /></button>

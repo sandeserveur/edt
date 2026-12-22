@@ -183,7 +183,7 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
   bottom: 0;
   z-index: 41;
   max-width: 640px;
-  max-height: 88dvh;
+  max-height: 72dvh;
   margin: 0 auto;
   overflow: auto;
   overscroll-behavior: contain;
@@ -191,8 +191,27 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
   border-radius: 24px 24px 0 0;
   background: var(--surface);
   box-shadow: 0 -8px 32px #0008;
+  transition: transform var(--duree) var(--courbe), max-height 240ms var(--courbe);
 }
-.poignee { width: 40px; height: 5px; margin: 0 auto 14px; border-radius: 3px; background: var(--bordure-forte); }
+.feuille.agrandie { max-height: calc(100dvh - 16px - env(safe-area-inset-top)); }
+.feuille.glisse { transition: none; }
+.poignee {
+  position: sticky;
+  top: -8px;
+  z-index: 1;
+  display: block;
+  width: calc(100% + 40px);
+  min-height: 0;
+  height: 28px;
+  margin: -8px -20px 6px;
+  padding: 0;
+  border-radius: 0;
+  background: var(--surface);
+  touch-action: none;
+}
+.poignee::before { content: ''; display: block; width: 40px; height: 5px; margin: 0 auto; border-radius: 3px; background: var(--bordure-forte); }
+.poignee:active { transform: none; }
+.poignee:active::before { background: var(--texte-3); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
