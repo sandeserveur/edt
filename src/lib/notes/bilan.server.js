@@ -22,7 +22,7 @@ export function bilanNotes() {
   const parPeriode = moyennesParPeriode(donnees, epreuves)
   const objectifParUid = new Map(parPeriode.flatMap(p => p.epreuves).map(o => [o.uid, o]))
   return {
-    periodes: parPeriode.map(p => ({ libelle: p.periode, ues: p.ues })),
+    periodes: parPeriode.map(p => ({ libelle: p.periode, ues: p.ues, general: donnees.generaux[p.periode] ?? null })),
     matieres: [...new Set(donnees.matieres.map(m => m.libelle))],
     epreuves: epreuves.map(e => ({ ...e, ...objectifParUid.get(e.uid) }))
   }
