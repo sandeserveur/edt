@@ -65,6 +65,7 @@ button {
 }
 button:active { transform: scale(0.97); }
 button:disabled { opacity: 0.5; cursor: default; }
+.bouton-principal:disabled { opacity: 1; background: var(--surface-2); color: var(--texte-3); box-shadow: none; transform: none; }
 
 input, select, textarea {
   min-height: 44px;

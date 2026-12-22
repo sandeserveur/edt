@@ -6,6 +6,8 @@
   let { data } = $props()
 
   let reglages = $state(data.reglages)
+  let enregistres = $state(JSON.stringify(data.reglages))
+  let modifie = $derived(JSON.stringify(reglages) !== enregistres)
   let matieres = $state(data.matieres)
   let message = $state('')
   let ouverte = $state(null)
@@ -14,6 +16,7 @@
     e.preventDefault()
     try {
       reglages = await api('/api/reglages', { methode: 'PUT', corps: $state.snapshot(reglages) })
+      enregistres = JSON.stringify(reglages)
       demarrerSynchro(reglages.intervalle_maj_min)
       message = 'Enregistré'
     } catch {
@@ -74,7 +77,7 @@
       <input type="number" min="1" max="365" bind:value={reglages.fenetre_changements_jours} />
     </label>
   </div>
-  <button class="bouton-principal enregistrer">
+  <button class="bouton-principal enregistrer" class:succes={message === 'Enregistré'} disabled={!modifie}>
     {#if message === 'Enregistré'}<Icone nom="valider" taille={18} />{/if}
     {message || 'Enregistrer'}
   </button>
@@ -132,6 +135,7 @@
   .rangee input { width: 96px; min-height: 40px; padding: 6px 12px; text-align: right; background: var(--surface-3); border-color: transparent; font-weight: 600; }
   .rangee input[inputmode='numeric'] { width: 140px; }
   .enregistrer { width: 100%; min-height: 48px; margin-top: 12px; }
+  .enregistrer.succes:disabled { color: var(--succes); }
   .matiere { padding: 8px 6px 8px 12px; }
   .matiere + .matiere { border-top: 1px solid var(--bordure); }
   .matiere.fusionnee { opacity: 0.6; }

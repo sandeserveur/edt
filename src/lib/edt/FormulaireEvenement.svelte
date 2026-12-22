@@ -8,6 +8,8 @@
   let { valeurs, onenregistrer, onsupprimer, onclose } = $props()
 
   let f = $state({ ...valeurs })
+  const initial = JSON.stringify(valeurs)
+  let modifie = $derived(!valeurs.id || JSON.stringify(f) !== initial)
   let erreur = $state('')
   const ouvertLe = Date.now()
 
@@ -88,7 +90,7 @@
     <label class="champ">Jusqu'au (optionnel) <input type="date" bind:value={f.jusqua} min={f.date} /></label>
   {/if}
   {#if erreur}<p class="message-erreur"><Icone nom="attention" taille={18} />{erreur}</p>{/if}
-  <button class="bouton-principal enregistrer">Enregistrer</button>
+  <button class="bouton-principal enregistrer" disabled={!modifie}>Enregistrer</button>
   {#if f.id}<button type="button" class="bouton-danger supprimer" onclick={onsupprimer}><Icone nom="poubelle" taille={18} />Supprimer</button>{/if}
 </form>
 
