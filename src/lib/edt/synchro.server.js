@@ -19,11 +19,16 @@ async function recuperer() {
   const { numero_etudiant, jours_avant, jours_apres, fenetre_changements_jours } = lireReglages()
   if (!numero_etudiant) throw new Error('Numéro étudiant non renseigné')
   const maintenant = Date.now()
-  const cours = await recupererCours(numero_etudiant, dateIso(maintenant - jours_avant * JOUR), dateIso(maintenant + jours_apres * JOUR))
+  const derniereDate = dateIso(maintenant + jours_apres * JOUR)
+  const cours = await recupererCours(numero_etudiant, dateIso(maintenant - jours_avant * JOUR), derniereDate)
   const anciens = listerCours()
   if (!cours.length && anciens.length) throw new Error('ADE a renvoyé un calendrier vide, ancien emploi du temps conservé')
-  const changements = anciens.length ? detecterChangements(anciens, cours, fenetre_changements_jours) : []
-  remplacerCours(cours)
+  const limite = Math.min(maintenant + fenetre_changements_jours * JOUR, new Date(`${derniereDate}T00:00`).getTime())
+  const changements = db.transaction(() => {
+    const detectes = anciens.length ? detecterChangements(anciens, cours, maintenant, limite) : []
+    remplacerCours(cours)
+    return detectes
+  })()
   db.prepare('UPDATE synchro SET derniere_maj = ?, erreur = NULL WHERE id = 1').run(maintenant)
   await notifierChangements(changements)
 }

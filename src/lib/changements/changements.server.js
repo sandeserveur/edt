@@ -1,4 +1,5 @@
 import db from '#lib/server/db.js'
+import { comparerCours } from './comparaison.js'
 
 db.exec(`CREATE TABLE IF NOT EXISTS changements (
   id INTEGER PRIMARY KEY,
@@ -15,31 +16,12 @@ db.exec('CREATE INDEX IF NOT EXISTS changements_vu ON changements (vu, detecte_l
 
 const resume = c => ({ debut: c.debut, fin: c.fin, salle: c.salle })
 
-export function detecterChangements(anciens, nouveaux, jours) {
-  const maintenant = Date.now()
-  const limite = maintenant + jours * 86400000
-  const proche = c => c.fin >= maintenant && c.debut <= limite
-  const anciensParUid = new Map(anciens.map(c => [c.uid, c]))
-  const nouveauxParUid = new Map(nouveaux.map(c => [c.uid, c]))
+export function detecterChangements(anciens, nouveaux, maintenant, limite) {
+  const detectes = comparerCours(anciens, nouveaux, maintenant, limite)
   const inserer = db.prepare('INSERT INTO changements (detecte_le, type, cours_uid, titre, matiere, avant, apres) VALUES (?, ?, ?, ?, ?, ?, ?)')
-  const detectes = []
-  const noter = (type, c, avant, apres) => {
-    inserer.run(maintenant, type, c.uid, c.titre, c.matiere, avant && JSON.stringify(resume(avant)), apres && JSON.stringify(resume(apres)))
-    detectes.push({ type, cours: c, avant, apres })
-  }
   db.transaction(() => {
-    for (const nouveau of nouveaux) {
-      const ancien = anciensParUid.get(nouveau.uid)
-      if (!ancien) {
-        if (proche(nouveau)) noter('nouveau', nouveau, null, nouveau)
-        continue
-      }
-      if (!proche(ancien) && !proche(nouveau)) continue
-      if (ancien.debut !== nouveau.debut || ancien.fin !== nouveau.fin) noter('deplace', nouveau, ancien, nouveau)
-      else if (ancien.salle !== nouveau.salle) noter('salle', nouveau, ancien, nouveau)
-    }
-    for (const ancien of anciens) {
-      if (!nouveauxParUid.has(ancien.uid) && proche(ancien)) noter('annule', ancien, ancien, null)
+    for (const { type, cours, avant, apres } of detectes) {
+      inserer.run(maintenant, type, cours.uid, cours.titre, cours.matiere, avant && JSON.stringify(resume(avant)), apres && JSON.stringify(resume(apres)))
     }
   })()
   return detectes
