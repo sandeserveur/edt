@@ -1,4 +1,4 @@
-FROM node:22-alpine AS construction
+FROM node:26-alpine AS construction
 RUN apk add --no-cache python3 make g++
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -6,7 +6,7 @@ RUN npm ci
 COPY . .
 RUN npm run build && npm prune --omit=dev
 
-FROM node:22-alpine
+FROM node:26-alpine
 RUN apk add --no-cache chromium && mkdir /donnees && chown node:node /donnees
 WORKDIR /app
 COPY --from=construction /app/package.json ./
