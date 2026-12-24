@@ -243,8 +243,8 @@
   .remplie { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: linear-gradient(90deg, #4ade8066, var(--succes)); }
   .remplie.ko { background: linear-gradient(90deg, #f8717166, var(--danger)); }
   .graduations { display: flex; justify-content: space-between; margin-top: 4px; font-size: 11px; color: var(--texte-3); }
-  .seuil { position: absolute; top: -3px; left: 50%; width: 2px; height: 14px; border-radius: 1px; background: var(--texte-3); }
-  .promo { position: absolute; top: -4px; width: 4px; height: 16px; border-radius: 2px; background: var(--texte); box-shadow: 0 0 0 2px var(--surface); transform: translateX(-50%); }
+  .echelle .seuil { position: absolute; top: -3px; left: 50%; width: 2px; height: 14px; border-radius: 1px; background: var(--texte-3); }
+  .echelle .promo { position: absolute; top: -4px; width: 4px; height: 16px; border-radius: 2px; background: var(--texte); box-shadow: 0 0 0 2px var(--surface); transform: translateX(-50%); }
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
   .stat { display: flex; flex-direction: column; padding: 8px 10px; border-radius: var(--rayon-s); background: #00000038; }
   .stat strong { font-size: 18px; font-weight: 750; }
@@ -297,12 +297,13 @@
   .mini-stats span { display: flex; flex-direction: column; font-size: 12px; color: var(--texte-3); }
   .mini-stats strong { font-size: 16px; color: var(--texte); }
   .mini-stats small { font-size: 12px; color: var(--texte-3); }
-  .piste { position: relative; height: 6px; margin: 16px 6px 0; border-radius: 3px; background: linear-gradient(90deg, #f8717140, #fbbf2440, #4ade8040); }
+  .piste { position: relative; height: 6px; margin: 22px 6px 0; border-radius: 3px; background: linear-gradient(90deg, #f8717140, #fbbf2440, #4ade8040); }
   .repere { position: absolute; top: 50%; transform: translate(-50%, -50%); }
   .repere.moi { z-index: 1; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--surface-2); }
-  .repere.promo { width: 4px; height: 16px; border-radius: 2px; background: var(--texte); }
-  .bornes { display: flex; justify-content: space-between; margin-top: 8px; font-size: 11px; color: var(--texte-3); }
-  .legende i { display: inline-block; margin: 0 4px 0 10px; vertical-align: middle; }
+  .repere.promo { width: 4px; height: 28px; border-radius: 2px; background: var(--texte); }
+  .bornes { display: flex; justify-content: space-between; margin-top: 16px; font-size: 11px; color: var(--texte-3); }
+  .legende { display: flex; align-items: center; }
+  .legende i { flex-shrink: 0; margin: 0 5px 0 12px; }
   .legende i.moi { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
   .legende i.promo { width: 3px; height: 10px; border-radius: 2px; background: var(--texte); }
 
